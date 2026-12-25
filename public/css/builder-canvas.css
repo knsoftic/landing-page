@@ -1,0 +1,46 @@
+/* Only inside the builder: marks for what can be selected, and the bar on the selected part. */
+:root { --edit: #6355f0; }
+[data-kind] { cursor: pointer; }
+[data-edit] { cursor: text; }
+[data-kind="block"]:hover, [data-kind="header"]:hover, [data-kind="footer"]:hover { outline: 1px dashed color-mix(in srgb, var(--edit) 70%, transparent); outline-offset: 3px; }
+[data-kind="section"]:hover { outline: 1px dashed color-mix(in srgb, var(--edit) 40%, transparent); outline-offset: -1px; }
+.edit-selected[data-kind] { outline: 2px solid var(--edit); outline-offset: 3px; box-shadow: 0 0 0 6px rgb(255 255 255 / 0.22); }
+.edit-selected[data-kind="section"], .edit-selected[data-kind="header"], .edit-selected[data-kind="footer"] { outline-offset: -2px; }
+.blk iframe { pointer-events: none; }
+[data-edit]:focus { outline: none; }
+[data-edit]:empty { min-width: 4ch; }
+[data-edit]:empty::before { content: attr(data-placeholder); opacity: 0.45; }
+.lst [data-edit], .faq summary [data-edit] { flex: 1; }
+
+.edit-empty { display: grid; place-items: center; width: 100%; min-height: 90px; padding: 16px; border: 2px dashed color-mix(in srgb, currentColor 35%, transparent); border-radius: var(--corner); background: color-mix(in srgb, currentColor 5%, transparent); font: 500 15px/1.4 system-ui, sans-serif; text-align: center; }
+.edit-add-block, .edit-add-section { display: block; font: 600 14px/1.2 system-ui, sans-serif; cursor: pointer; border: 2px dashed color-mix(in srgb, currentColor 35%, transparent); background: none; color: inherit; border-radius: 8px; }
+.edit-add-block { width: 100%; min-height: 40px; opacity: 0; transition: opacity 120ms; }
+.edit-add-block--empty { min-height: 110px; opacity: 1; }
+.col:hover > .edit-add-block, .edit-add-block:focus-visible { opacity: 1; }
+/* The extra button must not make a page look taller than it will be. */
+.edit-add-block:not(.edit-add-block--empty) { margin-bottom: -58px; position: relative; z-index: 1; background: var(--edit); color: #fff; border: 0; min-height: 0; height: 32px; width: auto; justify-self: center; align-self: start; padding: 0 20px; border-radius: 999px; }
+.edit-add-section { width: calc(100% - 40px); max-width: 1180px; margin: 28px auto; min-height: 72px; }
+
+#edit-bar { position: absolute; z-index: 1000; display: flex; flex-wrap: wrap; gap: 6px; font: 600 13px/1 system-ui, sans-serif; direction: ltr; }
+#edit-bar[hidden], #edit-line[hidden] { display: none; }
+#edit-bar > div { display: flex; align-items: center; background: #17163a; color: #fff; border: 1px solid rgb(255 255 255 / 0.3); border-radius: 9px; box-shadow: 0 6px 18px rgb(0 0 0 / 0.3); overflow: hidden; }
+#edit-bar span { padding: 0 8px; white-space: nowrap; }
+#edit-bar button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; background: none; color: inherit; font: 600 15px/1 system-ui, sans-serif; cursor: pointer; }
+#edit-bar button:hover { background: rgb(255 255 255 / 0.16); }
+#edit-bar button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+#edit-bar button:disabled { opacity: 0.35; cursor: default; }
+#edit-bar .grip { cursor: grab; touch-action: none; }
+#edit-bar .only-phone { display: none; }
+#edit-line { position: absolute; z-index: 999; height: 4px; margin-top: -2px; border-radius: 2px; background: var(--edit); pointer-events: none; }
+.edit-dragging, .edit-dragging * { cursor: grabbing !important; user-select: none; }
+
+@media (pointer: coarse) {
+    #edit-bar button { width: 44px; height: 44px; }
+    #edit-bar .only-phone { display: grid; }
+    .edit-add-block:not(.edit-add-block--empty) { opacity: 0; pointer-events: none; }
+    .col:has(.edit-selected) > .edit-add-block, .col.edit-selected > .edit-add-block { opacity: 1; pointer-events: auto; }
+}
+@media (max-width: 480px) and (pointer: coarse) {
+    #edit-bar button { width: 40px; }
+    #edit-bar span { display: none; }
+}

@@ -1,0 +1,1 @@
+<a @class(['btn', 'btn--'.$b['look'], 'btn--'.$b['size'], 'btn--wide' => $b['wide']]) href="{{ $r->href($b['link']) }}" style="{{ $r->buttonStyle($b, $ground) }}" @if ($b['newTab']) target="_blank" rel="noopener" @endif><span dir="auto" {!! $r->edit('text', 'Button') !!}>{{ $b['text'] }}</span></a>

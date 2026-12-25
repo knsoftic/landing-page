@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\BuilderController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DomainController;
 use App\Http\Controllers\EmailConfirmationController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SiteController;
+use App\Http\Controllers\SiteImageController;
 use Illuminate\Support\Facades\Route;
 
 // Everything on a subdomain goes to its website. No session or login exists there, so it must come first.
@@ -61,6 +63,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/services/new', [ServiceController::class, 'create'])->name('services.create');
     Route::post('/services', [ServiceController::class, 'store'])->middleware('throttle:10,1')->block()->name('services.store');
     Route::get('/domains', [DomainController::class, 'index'])->name('domains');
+});
+
+Route::middleware(['auth', 'verified', 'can:update,site'])->prefix('services/{site}')->name('builder.')->group(function () {
+    Route::get('/builder', [BuilderController::class, 'show'])->name('show');
+    Route::post('/builder', [BuilderController::class, 'start'])->name('start');
+    Route::put('/builder', [BuilderController::class, 'save'])->middleware('throttle:240,1')->name('save');
+    Route::get('/builder/canvas', [BuilderController::class, 'canvas'])->name('canvas');
+    Route::get('/builder/template/{template}', [BuilderController::class, 'template'])->name('template');
+    Route::post('/publish', [BuilderController::class, 'publish'])->name('publish');
+    Route::delete('/changes', [BuilderController::class, 'discard'])->name('discard');
+    Route::get('/preview/{path?}', [BuilderController::class, 'preview'])->name('preview');
+
+    Route::post('/images', [SiteImageController::class, 'store'])->middleware('throttle:60,1')->name('images.store');
+    Route::delete('/images/{image}', [SiteImageController::class, 'destroy'])->scopeBindings()->name('images.destroy');
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {

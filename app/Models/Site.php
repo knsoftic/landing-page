@@ -4,10 +4,32 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Site extends Model
 {
     protected $fillable = ['user_id', 'subdomain'];
+
+    protected $attributes = ['draft_version' => 0];
+
+    protected function casts(): array
+    {
+        return [
+            'draft' => 'array',
+            'published' => 'array',
+            'published_at' => 'datetime',
+        ];
+    }
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(SiteImage::class);
+    }
+
+    public function hasUnpublishedChanges(): bool
+    {
+        return $this->draft !== null && $this->draft != $this->published;
+    }
 
     public function user(): BelongsTo
     {

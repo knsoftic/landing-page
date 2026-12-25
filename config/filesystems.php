@@ -47,6 +47,13 @@ return [
             'report' => false,
         ],
 
+        // Pictures of the websites. The web server sends them directly.
+        'media' => [
+            'driver' => 'local',
+            'root' => public_path('media'),
+            'throw' => true,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

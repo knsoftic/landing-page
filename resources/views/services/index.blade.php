@@ -11,8 +11,17 @@
         <ul class="request-list">
             @foreach ($sites as $site)
                 <x-service :address="$site->address()" state="approved" label="Active" :meta="'since '.$site->created_at->format('j F Y')">
-                    <p>The page builder is not open yet. You will find it here when it is ready.</p>
-                    <a class="button button--quiet" href="{{ $site->url() }}">Open website</a>
+                    @if (! $site->published_at)
+                        <p>Your website is not online yet. Open the page builder, make it yours and publish it.</p>
+                    @elseif ($site->hasUnpublishedChanges())
+                        <p>Online since {{ $site->published_at->diffForHumans() }}. You have changes that are not published yet.</p>
+                    @else
+                        <p>Online, last published {{ $site->published_at->diffForHumans() }}.</p>
+                    @endif
+                    <div class="button-row">
+                        <a class="button" href="{{ route('builder.show', $site) }}">Open page builder</a>
+                        <a class="button button--quiet" href="{{ $site->url() }}">Open website</a>
+                    </div>
                 </x-service>
             @endforeach
             @foreach ($requests as $item)

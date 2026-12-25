@@ -25,7 +25,7 @@ class AddressReviewed extends Notification
             return (new MailMessage)
                 ->subject("{$address} is yours")
                 ->greeting('Your request is approved')
-                ->line("{$address} now belongs to you.")
+                ->line("{$address} now belongs to you. Open the page builder to make your website.")
                 ->action('Open my services', route('services.index'));
         }
 

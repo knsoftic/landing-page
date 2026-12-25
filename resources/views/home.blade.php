@@ -6,7 +6,7 @@
             <ol class="steps">
                 <li><strong>Create your account.</strong> Confirm your email and your panel opens.</li>
                 <li><strong>Check a name and order it.</strong> You see right away whether it is free. We review every order by hand.</li>
-                <li><strong>Build your website.</strong> The page builder for your address is on its way.</li>
+                <li><strong>Build your website.</strong> Pick a design, change the texts, pictures and colors, then publish.</li>
             </ol>
         </div>
 

@@ -2,7 +2,7 @@
 
 A Laravel 12 app for [hiringpost.site](https://hiringpost.site).
 
-People register, confirm their email and get a panel: dashboard, services, domain checker and account. In the panel they order a subdomain. An admin approves or rejects the order under `/admin/requests`, and an approved subdomain belongs to the person who ordered it. The page builder for those subdomains comes next.
+People register, confirm their email and get a panel: dashboard, services, domain checker and account. In the panel they order a subdomain. An admin approves or rejects the order under `/admin/requests`, and an approved subdomain belongs to the person who ordered it. There they build their website with the page builder and publish it.
 
 Name rules and the list of reserved names are in `config/sites.php`.
 
@@ -26,6 +26,18 @@ php artisan serve
 Run `php artisan admin:create` and answer the questions. It creates an admin, or makes an existing account one.
 
 An admin gets emails about new orders, and can reset a forgotten password, only after confirming their email on the Account page.
+
+## Page builder
+
+A website is one JSON document: `sites.draft` is what the builder changes, `sites.published` is what visitors see.
+
+- `app/Builder/Schema.php` lists every field a person can change. The controls in the builder and the checks on the server both come from it, so a new option starts there.
+- `app/Builder/Document.php` cleans everything the browser sends. Unknown fields, unsafe links and foreign pictures are dropped.
+- `app/Builder/Renderer.php` and `resources/views/site/` make the HTML, both inside the builder and for visitors.
+- `app/Builder/Presets.php` holds the ready sections, designs and colors.
+- `public/js/builder.js` is the builder screen. It sends the document after every change and shows the HTML that comes back.
+
+Pictures are drawn again as WebP in two sizes and stored in `public/media/{site}`, which is not in git. Built websites run no scripts except `public/js/site.js`; a content security policy enforces that.
 
 ## Deploy
 
