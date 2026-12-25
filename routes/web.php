@@ -16,6 +16,7 @@ use App\Http\Controllers\ShopController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SiteEventController;
 use App\Http\Controllers\SiteImageController;
+use App\Http\Controllers\SiteVideoController;
 use App\Http\Controllers\Store;
 use App\Http\Middleware\NeedsStore;
 use Illuminate\Support\Facades\Route;
@@ -95,6 +96,8 @@ Route::middleware(['auth', 'verified', 'can:update,site'])->prefix('services/{si
     Route::get('/preview/{path?}', [BuilderController::class, 'preview'])->where('path', '.*')->name('preview');
 
     Route::post('/images', [SiteImageController::class, 'store'])->middleware('throttle:60,1')->name('images.store');
+    Route::post('/videos', [SiteVideoController::class, 'store'])->middleware('throttle:20,1')->name('videos.store');
+    Route::delete('/videos/{video}', [SiteVideoController::class, 'destroy'])->scopeBindings()->name('videos.destroy');
     Route::delete('/images/{image}', [SiteImageController::class, 'destroy'])->scopeBindings()->name('images.destroy');
 });
 

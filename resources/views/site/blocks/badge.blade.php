@@ -1,0 +1,1 @@
+<span @class(['tagline', 'tagline--'.$b['look']]) style="--tag:{{ $r->accent($ground, $b['color']) }}">@if ($b['dot'])<i></i>@endif<span dir="auto" {!! $r->edit('text', 'New') !!}>{{ $b['text'] }}</span></span>

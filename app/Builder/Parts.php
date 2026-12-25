@@ -29,6 +29,28 @@ class Parts
         return ['type' => 'text', 'html' => '<p><strong>'.e($text).'</strong></p>', 'size' => 's', 'color' => $color];
     }
 
+    /** A few words with a dot in front, in a small frame. */
+    public static function badge(string $text): array
+    {
+        return ['type' => 'badge', 'text' => $text, 'dot' => true];
+    }
+
+    /** A ready video that plays by itself. */
+    public static function film(string $name, array $settings = []): array
+    {
+        return $settings + ['type' => 'video', 'file' => Stock::video($name), 'title' => Stock::VIDEOS[$name], 'auto' => true, 'glow' => true];
+    }
+
+    /** Small words and a moving arrow that lead the eye to the button below. */
+    public static function lead(string $words, string $text, string $link): array
+    {
+        return [
+            ['type' => 'badge', 'text' => $words, 'look' => 'plain', 'dot' => false],
+            ['type' => 'icon', 'icon' => 'down', 'size' => 's', 'filled' => false, 'move' => true],
+            ['wide' => true, 'glow' => true] + self::button($text, $link, 'l'),
+        ];
+    }
+
     public static function text(string $text, string $size = 'm'): array
     {
         return ['type' => 'text', 'html' => '<p>'.e($text).'</p>', 'size' => $size];

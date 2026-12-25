@@ -18,6 +18,8 @@ class Presets extends Parts
         'Rose' => ['accent' => '#a04a58', 'background' => '#fffaf9', 'surface' => '#f8ebe8', 'text' => '#33191d'],
         'Gold' => ['accent' => '#d3ab62', 'background' => '#13110e', 'surface' => '#1f1b16', 'text' => '#f5efe3'],
         'Violet' => ['accent' => '#a996ff', 'background' => '#0f0c1c', 'surface' => '#1b1630', 'text' => '#f1effc'],
+        'Emerald' => ['accent' => '#3ddc84', 'background' => '#07130d', 'surface' => '#0f2318', 'text' => '#eafaf1'],
+        'Amber' => ['accent' => '#ffb45e', 'background' => '#120e18', 'surface' => '#1f182a', 'text' => '#f8f1ea'],
         'Teal' => ['accent' => '#5ee0b5', 'background' => '#07191c', 'surface' => '#0f282c', 'text' => '#e8f7f3'],
         'Night' => ['accent' => '#7cc4ff', 'background' => '#11151d', 'surface' => '#1b212d', 'text' => '#eef2f8'],
     ];
@@ -101,6 +103,12 @@ class Presets extends Parts
                     ['question' => 'How can I pay?', 'answer' => 'List the ways to pay here.'],
                 ]],
             ]], ['width' => 's', 'anchor' => 'questions'])],
+            'video-card' => ['label' => 'Video with a big button', 'section' => self::section([['align' => 'center', 'glass' => true, 'shadow' => true, 'space' => 'l', 'blocks' => [
+                self::badge('New'),
+                ['caps' => true, 'shine' => true] + self::heading('Name of your product', 'l', 'h1'),
+                self::film('film-phone'),
+                ...self::lead('Get it here', 'Order now', '#contact'),
+            ]]], ['image' => Stock::url('glow-teal'), 'shade' => 45, 'width' => 'xs', 'space' => 'm'])],
             'video' => ['label' => 'Video', 'section' => self::section([[self::heading('See how it works'), ['type' => 'video']]], ['width' => 's'])],
             'action' => ['label' => 'Call to action', 'section' => self::section([
                 ['blocks' => [self::heading('Ready to start?'), self::text('Send us a message. We are happy to help.', 'l'), self::button('Contact us', '#contact', 'l')], 'align' => 'center'],

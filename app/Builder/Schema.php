@@ -44,6 +44,8 @@ class Schema
 
     private const RATIOS = ['' => 'Original', '1-1' => 'Square', '4-3' => 'Landscape', '16-9' => 'Wide', '3-4' => 'Portrait'];
 
+    private const VIDEO_RATIOS = ['' => 'Original', '16-9' => 'Wide', '1-1' => 'Square', '4-5' => 'Portrait', '9-16' => 'Phone'];
+
     /** @return array<string, mixed> */
     public static function all(): array
     {
@@ -137,7 +139,7 @@ class Schema
             self::range('shade', 'Calm the picture', 0, 90, 50, '%', ['image'], 'Darker behind light text, lighter behind dark text.'),
             self::color('color', 'Text color'),
             self::select('space', 'Space above and below', ['none' => 'None'] + self::SIZES, 'm'),
-            self::select('width', 'Content width', ['s' => 'Narrow', 'm' => 'Normal', 'full' => 'Full'], 'm'),
+            self::select('width', 'Content width', ['xs' => 'Card', 's' => 'Narrow', 'm' => 'Normal', 'full' => 'Full'], 'm'),
             self::select('height', 'Height', ['' => 'As needed', 'half' => 'Half screen', 'full' => 'Full screen'], ''),
             self::select('gap', 'Space between columns', ['s' => 'Small', 'm' => 'Medium', 'l' => 'Large'], 'm'),
             self::select('vertical', 'Columns line up', ['start' => 'Top', 'center' => 'Middle', 'stretch' => 'Same height'], 'start'),
@@ -171,6 +173,8 @@ class Schema
                 self::select('level', 'Kind', ['h1' => 'Page title', 'h2' => 'Section title', 'h3' => 'Small title'], 'h2'),
                 self::select('size', 'Size', self::SIZES, 'l'),
                 self::color('color', 'Color'),
+                self::toggle('caps', 'CAPITAL LETTERS'),
+                self::toggle('shine', 'Shine'),
                 self::select('align', 'Align', self::ALIGN, ''),
             ]],
             'text' => ['Text', 'lines', [
@@ -187,7 +191,15 @@ class Schema
                 self::color('color', 'Color'),
                 self::select('align', 'Align', self::ALIGN, ''),
                 self::toggle('wide', 'Full width'),
+                self::toggle('glow', 'Glow around it'),
                 self::toggle('newTab', 'Open in a new tab'),
+            ]],
+            'badge' => ['Badge', 'badge', [
+                self::text('text', 'Text', 60, null, 'New'),
+                self::select('look', 'Look', ['frame' => 'In a frame', 'plain' => 'Words only'], 'frame'),
+                self::toggle('dot', 'Dot in front', true),
+                self::color('color', 'Color'),
+                self::select('align', 'Align', self::ALIGN, ''),
             ]],
             'buttons' => ['Button row', 'buttons', [
                 self::items('items', 'Buttons', [
@@ -220,6 +232,7 @@ class Schema
                 self::select('size', 'Size', ['s' => 'Small', 'm' => 'Medium', 'l' => 'Large'], 'm'),
                 self::color('color', 'Color'),
                 self::toggle('filled', 'Round background', true),
+                self::toggle('move', 'Move gently'),
                 self::select('align', 'Align', self::ALIGN, ''),
             ]],
             'list' => ['List', 'bullets', [
@@ -270,7 +283,11 @@ class Schema
                 self::select('align', 'Align', self::ALIGN, ''),
             ]],
             'video' => ['Video', 'youtube', [
-                self::text('url', 'YouTube or Vimeo link', 300),
+                ['key' => 'file', 'label' => 'Your own video', 'type' => 'video', 'default' => ''],
+                self::toggle('auto', 'Play by itself, silent and on repeat', true, 'Visitors can stop it and switch the sound on.', ['file']),
+                self::select('ratio', 'Shape', self::VIDEO_RATIOS, '', ['file']),
+                self::toggle('glow', 'Glow around it', false, null, ['file']),
+                self::text('url', 'Or a YouTube or Vimeo link', 300, 'Used when there is no own video.'),
                 self::text('title', 'What the video shows', 150),
             ]],
             'map' => ['Map', 'pin', [
@@ -330,15 +347,15 @@ class Schema
         return ['type' => 'hex'] + compact('key', 'label', 'default', 'hint');
     }
 
-    private static function toggle(string $key, string $label, bool $default = false, ?string $hint = null): array
+    private static function toggle(string $key, string $label, bool $default = false, ?string $hint = null, array $needs = []): array
     {
-        return ['type' => 'toggle'] + compact('key', 'label', 'default', 'hint');
+        return ['type' => 'toggle'] + compact('key', 'label', 'default', 'hint', 'needs');
     }
 
     /** @param  array<string, string>  $options */
-    private static function select(string $key, string $label, array $options, string $default): array
+    private static function select(string $key, string $label, array $options, string $default, array $needs = []): array
     {
-        return ['type' => 'select'] + compact('key', 'label', 'options', 'default');
+        return ['type' => 'select'] + compact('key', 'label', 'options', 'default', 'needs');
     }
 
     /** @param  list<string>  $needs  Fields that must be filled before this one matters. */

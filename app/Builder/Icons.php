@@ -30,6 +30,12 @@ class Icons
         'email' => 'M3 6h18v12H3zM3 7l9 7 9-7',
         'pin' => 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 7.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z',
         'arrow' => 'M5 12h14M13 6l6 6-6 6',
+        'down' => 'M12 5v14M6 13l6 6 6-6',
+        'play' => 'M8 5.5l10.5 6.5L8 18.5z',
+        'pause' => 'M9 5.5v13M15 5.5v13',
+        'sound' => 'M4 10v4h3l5 4V6L7 10zM15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10',
+        'mute' => 'M4 10v4h3l5 4V6L7 10zM16 10l4 4M20 10l-4 4',
+        'badge' => 'M3.5 8h17v8h-17zM7.5 12h.01M11 12h5.5',
         'dot' => 'M12 9.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z',
         'whatsapp' => 'M4 20l1.3-4A8.3 8.3 0 1 1 8.5 19zM9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2.2-1.2-1 1c-1-.4-1.9-1.3-2.3-2.3l1-1L10.8 7.5z',
         'facebook' => 'M14 21v-8h3l.5-3.5H14V7.5c0-1.2.5-1.8 1.8-1.8h1.9V2.6C17 2.5 16.2 2.5 15 2.5c-2.8 0-4.5 1.6-4.5 4.5v2.5h-3V13h3v8',
@@ -56,7 +62,7 @@ class Icons
         'space' => 'M5 4h14M5 20h14M12 7v10M9.5 9.5L12 7l2.5 2.5M9.5 14.5L12 17l2.5-2.5',
     ];
 
-    public const PICKABLE = ['star', 'heart', 'check', 'shield', 'clock', 'truck', 'gift', 'bag', 'tag', 'camera', 'brush', 'wrench', 'spark', 'leaf', 'cup', 'home', 'users', 'book', 'card', 'globe', 'phone', 'email', 'pin'];
+    public const PICKABLE = ['star', 'heart', 'check', 'shield', 'clock', 'truck', 'gift', 'bag', 'tag', 'camera', 'brush', 'wrench', 'spark', 'leaf', 'cup', 'home', 'users', 'book', 'card', 'globe', 'phone', 'email', 'pin', 'arrow', 'down', 'play'];
 
     public const SOCIAL = ['whatsapp' => 'WhatsApp', 'facebook' => 'Facebook', 'instagram' => 'Instagram', 'youtube' => 'YouTube', 'tiktok' => 'TikTok', 'x' => 'X', 'linkedin' => 'LinkedIn', 'globe' => 'Website'];
 }

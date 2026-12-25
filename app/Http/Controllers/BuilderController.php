@@ -41,6 +41,9 @@ class BuilderController extends Controller
             'palettes' => Presets::PALETTES,
             'icons' => Icons::PATHS,
             'stock' => Stock::pictures(),
+            'stockVideos' => Stock::videos(),
+            'videos' => $site->videos()->latest('id')->get()->map(SiteVideoController::describe(...)),
+            'maxVideo' => SiteVideoController::MAX_MEGABYTES,
             'categories' => (object) $site->categories()->orderBy('name')->pluck('name', 'slug')->all(),
             'shop' => $site->store === null ? [] : [['/shop', 'Shop'], ['/cart', 'Cart'], ...$site->categories()->orderBy('name')->get()->map(fn ($category) => ["/shop?category={$category->slug}", $category->name])],
             'images' => $site->images()->latest('id')->get()->map(SiteImageController::describe(...)),
@@ -51,6 +54,7 @@ class BuilderController extends Controller
                 'publish' => route('builder.publish', $site),
                 'preview' => route('builder.preview', $site),
                 'images' => route('builder.images.store', $site),
+                'videos' => route('builder.videos.store', $site),
             ],
         ]]);
     }

@@ -46,3 +46,33 @@ for (const box of document.querySelectorAll('.count[data-until]')) {
     const timer = setInterval(tick, 1000);
     tick();
 }
+
+// Videos that play by themselves: only while they can be seen, and not for people who asked for less movement.
+for (const box of document.querySelectorAll('[data-film]')) {
+    const video = box.querySelector('video');
+    const play = box.querySelector('[data-film-play]');
+    const sound = box.querySelector('[data-film-sound]');
+    let wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let seen = false;
+    const follow = () => {
+        if (wanted && seen) video.play().catch(() => {}); // a phone that saves its battery may refuse
+        else video.pause();
+    };
+    const show = () => play.setAttribute('aria-pressed', String(!video.paused));
+    video.addEventListener('play', show);
+    video.addEventListener('pause', show);
+    play.addEventListener('click', () => { wanted = video.paused; follow(); });
+    sound.addEventListener('click', () => {
+        video.muted = !video.muted;
+        sound.setAttribute('aria-pressed', String(!video.muted));
+        if (!video.muted) { wanted = true; follow(); }
+    });
+    // The button for the sound appears when the video has any.
+    const listen = () => {
+        if (!video.currentTime) return;
+        sound.hidden = !(video.mozHasAudio || video.webkitAudioDecodedByteCount || video.audioTracks?.length);
+        if (!sound.hidden || video.currentTime > 1) video.removeEventListener('timeupdate', listen);
+    };
+    video.addEventListener('timeupdate', listen);
+    new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; follow(); }, { threshold: 0.2 }).observe(video);
+}

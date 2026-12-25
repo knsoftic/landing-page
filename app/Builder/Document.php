@@ -44,6 +44,12 @@ class Document
         return preg_match("~\A/media/{$siteId}/[a-z0-9]+\.webp\z~", $url) || Stock::has($url);
     }
 
+    /** True for the website's own videos and the ready ones. */
+    public static function isVideo(string $url, int $siteId): bool
+    {
+        return preg_match("~\A/media/{$siteId}/[a-z0-9]+-\d{1,4}x\d{1,4}\.(?:mp4|webm)\z~", $url) || isset(Stock::videos()[$url]);
+    }
+
     private function pages(mixed $input): array
     {
         $pages = [];
@@ -134,6 +140,7 @@ class Document
             'rich' => RichText::clean(mb_strcut($text, 0, $field['max'])),
             'link' => Link::clean($text),
             'image' => self::isPicture($text, $this->siteId) ? $text : '',
+            'video' => self::isVideo($text, $this->siteId) ? $text : '',
             'category' => preg_match('/\A[a-z0-9-]{1,70}\z/', $text) ? $text : '',
             'moment' => preg_match('/\A20\d\d-[01]\d-[0-3]\dT[0-2]\d:[0-5]\dZ\z/', $text) && strtotime($text) ? $text : '',
             'hex' => preg_match('/\A#[0-9a-f]{6}\z/i', $text) ? strtolower($text) : $field['default'],

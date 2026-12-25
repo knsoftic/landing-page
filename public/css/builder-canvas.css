@@ -6,7 +6,7 @@
 [data-kind="section"]:hover { outline: 1px dashed color-mix(in srgb, var(--edit) 40%, transparent); outline-offset: -1px; }
 .edit-selected[data-kind] { outline: 2px solid var(--edit); outline-offset: 3px; box-shadow: 0 0 0 6px rgb(255 255 255 / 0.22); }
 .edit-selected[data-kind="section"], .edit-selected[data-kind="header"], .edit-selected[data-kind="footer"] { outline-offset: -2px; }
-.blk iframe { pointer-events: none; }
+.blk iframe, .film__keys { pointer-events: none; }
 [data-edit]:focus { outline: none; }
 [data-edit]:empty { min-width: 4ch; }
 [data-edit]:empty::before { content: attr(data-placeholder); opacity: 0.45; }

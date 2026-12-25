@@ -232,7 +232,7 @@ class BuilderTest extends TestCase
             // Nothing a template asks for may be lost: pictures, fonts, sections, links to a section.
             $wanted = json_encode($built, JSON_UNESCAPED_SLASHES);
             $kept = json_encode($document, JSON_UNESCAPED_SLASHES);
-            foreach (['~"(?:src|image)":"[^"]+"~', '~"type":"[a-z]+"~', '~"(?:headingFont|bodyFont|layout|space|gap|look|icon|ratio)":"[^"]*"~'] as $pattern) {
+            foreach (['~"(?:src|image|file)":"[^"]+"~', '~"type":"[a-z]+"~', '~"(?:headingFont|bodyFont|layout|space|gap|look|icon|ratio)":"[^"]*"~'] as $pattern) {
                 preg_match_all($pattern, $wanted, $matches);
                 foreach (array_unique($matches[0]) as $part) {
                     $this->assertStringContainsString($part, $kept, $key);

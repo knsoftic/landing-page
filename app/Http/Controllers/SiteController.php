@@ -43,6 +43,7 @@ class SiteController extends Controller
      */
     public static function page(Renderer $renderer, int $status = 200, array $data = []): Response
     {
+        app()->setLocale($renderer->language());
         $scripts = $renderer->editing ? "'none'" : url('/js/site.js').' '.url('/js/shop.js');
 
         return response()->view('site.page', ['r' => $renderer] + $data, $status)->withHeaders([
@@ -53,6 +54,7 @@ class SiteController extends Controller
                 'font-src https://fonts.bunny.net',
                 "connect-src 'self'",
                 "img-src 'self' data:",
+                "media-src 'self'",
                 'frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com https://maps.google.com',
                 "base-uri 'none'",
                 "form-action 'none'",

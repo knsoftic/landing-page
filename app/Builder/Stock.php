@@ -62,6 +62,24 @@ class Stock
         'coffee' => 'Cup of coffee',
     ];
 
+    /** Short films without sound that begin where they end. The file name also tells the size. */
+    public const VIDEOS = [
+        'film-phone' => 'Phone with a colorful screen',
+        'film-headphones' => 'Headphones turning around',
+        'film-serum' => 'Serum bottle and cream jar',
+    ];
+
+    public static function video(string $name): string
+    {
+        return "/stock/{$name}-720x720.mp4";
+    }
+
+    /** @return array<string, string> Address => what it shows */
+    public static function videos(): array
+    {
+        return array_combine(array_map(self::video(...), array_keys(self::VIDEOS)), array_values(self::VIDEOS));
+    }
+
     public static function url(string $name): string
     {
         return "/stock/{$name}.webp";

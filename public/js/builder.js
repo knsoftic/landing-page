@@ -12,6 +12,7 @@
     let doc = data.document;
     let version = data.version;
     let images = data.images;
+    let videos = data.videos;
     let pageId = doc.pages[0].id;
     let selected = null;
     let tab = 'add';
@@ -323,6 +324,10 @@
             });
         } else {
             website.replaceChildren(...next.childNodes);
+        }
+        // Browsers start a video only when the page itself loads.
+        for (const film of website.querySelectorAll('video[autoplay]')) {
+            if (film.paused) { film.muted = true; film.play().catch(() => {}); }
         }
         mark();
 
@@ -885,6 +890,15 @@
                         el('button', { type: 'button', textContent: 'Remove', onclick: () => set('', true) })))
                     : el('button', { type: 'button', className: 'wide', textContent: 'Choose a picture', onclick: async () => { const [next] = await pickPictures() || []; if (next) set(next, true); } }));
 
+            case 'video': {
+                const choose = async () => { const next = await pickVideo(); if (next) set(next, true); };
+                return group(value
+                    ? el('div', { className: 'picked' }, el('img', { src: poster(value), alt: '' }), el('div', {},
+                        el('button', { type: 'button', textContent: 'Change', onclick: choose }),
+                        el('button', { type: 'button', textContent: 'Remove', onclick: () => set('', true) })))
+                    : el('button', { type: 'button', className: 'wide', textContent: 'Choose a video', onclick: choose }));
+            }
+
             case 'rich':
                 return group(el('p', { className: 'hint', textContent: 'Write on the page itself. Mark words to make them bold or to add a link.' }),
                     el('button', { type: 'button', className: 'wide', textContent: 'Write on the page', onclick: () => { closeSheet(); const text = inFrame(selected)?.querySelector('[data-rich]'); if (text) { canvas.focus(); startTyping(text, true); } } }));
@@ -989,6 +1003,11 @@
             images.length ? el('div', { className: 'pictures' }, images.map((image) => el('div', {}, el('img', { src: image.small, alt: '', loading: 'lazy' }),
                 el('button', { type: 'button', title: 'Delete', 'aria-label': 'Delete this picture', onclick: () => deletePicture(image) }, icon(SIGNS.remove, 16)))))
                 : el('p', { className: 'hint', textContent: 'You have no pictures yet.' }),
+            el('h3', { textContent: 'Videos' }),
+            videoButton(() => drawPanel()),
+            videos.length ? el('div', { className: 'pictures' }, videos.map((video) => el('div', {}, el('img', { src: video.poster, alt: '', loading: 'lazy' }),
+                el('button', { type: 'button', title: 'Delete', 'aria-label': 'Delete this video', onclick: () => deleteVideo(video) }, icon(SIGNS.remove, 16)))))
+                : null,
         ],
         settings: () => [
             ...controls(schema.settings, () => doc.settings, 'settings'),
@@ -1178,9 +1197,125 @@
         }
     }
 
-    /** A press on an empty picture or gallery goes straight to the pictures. */
+    // Videos ------------------------------------------------------------------------------------
+
+    const poster = (url) => url.replace(/\.(mp4|webm)$/, '.webp');
+
+    /** Draws the beginning of a video. Fails when this browser cannot play it, so nobody uploads a video that stays black. */
+    async function firstPicture(file) {
+        const film = el('video', { muted: true, playsInline: true, preload: 'auto' });
+        const link = URL.createObjectURL(file);
+        const wait = (event) => new Promise((resolve, reject) => {
+            const late = setTimeout(reject, 20000);
+            film.addEventListener(event, () => { clearTimeout(late); resolve(); }, { once: true });
+            film.addEventListener('error', () => { clearTimeout(late); reject(); }, { once: true });
+        });
+        try {
+            film.src = link;
+            await wait('loadeddata');
+            const moved = wait('seeked');
+            film.currentTime = Math.min(0.4, film.duration / 2 || 0);
+            await moved;
+            const scale = Math.min(1, 1280 / Math.max(film.videoWidth, film.videoHeight));
+            const sheet = el('canvas', { width: Math.max(1, Math.round(film.videoWidth * scale)), height: Math.max(1, Math.round(film.videoHeight * scale)) });
+            sheet.getContext('2d').drawImage(film, 0, 0, sheet.width, sheet.height);
+            return await new Promise((resolve) => { sheet.toBlob(resolve, 'image/webp', 0.85); });
+        } catch {
+            throw new Error('This video does not play in the browser. Use an MP4 video, for example the copy WhatsApp makes.');
+        } finally {
+            film.removeAttribute('src');
+            URL.revokeObjectURL(link);
+        }
+    }
+
+    /** Sends a video and tells how far it is, because it can take minutes on a phone. */
+    async function uploadVideo(file, tell) {
+        if (file.size > data.maxVideo * 1048576) throw new Error(`This video is larger than ${data.maxVideo} MB. Make it shorter or smaller first.`);
+        const form = new FormData();
+        form.append('poster', await firstPicture(file), 'poster');
+        form.append('video', file, 'video');
+        const video = await new Promise((resolve, reject) => {
+            const request = new XMLHttpRequest();
+            request.open('POST', urls.videos);
+            request.setRequestHeader('Accept', 'application/json');
+            request.setRequestHeader('X-CSRF-TOKEN', $('meta[name="csrf-token"]').content);
+            request.upload.onprogress = (event) => tell(event.loaded < event.total ? `Uploading ${Math.floor(event.loaded / event.total * 100)}%` : 'Almost done');
+            request.onload = () => {
+                let answer = {};
+                try { answer = JSON.parse(request.responseText); } catch { /* the message below is enough */ }
+                if (request.status === 201) resolve(answer);
+                else reject(new Error(request.status === 413 ? `This video is larger than ${data.maxVideo} MB. Make it shorter or smaller first.` : Object.values(answer.errors ?? {})[0]?.[0] || answer.message || 'The video could not be uploaded. Try again.'));
+            };
+            request.onerror = () => reject(new Error('The connection was lost. Try again.'));
+            request.send(form);
+        });
+        videos.unshift(video);
+        return video.url;
+    }
+
+    function videoButton(done) {
+        const text = el('span', { textContent: 'Upload a video' });
+        const input = el('input', { type: 'file', accept: 'video/mp4,video/webm,video/quicktime,.mp4,.m4v,.mov,.webm', className: 'visually-hidden', onchange: async () => {
+            const [file] = input.files;
+            if (!file) return;
+            button.classList.add('is-busy');
+            text.textContent = 'Reading the video';
+            try {
+                done(await uploadVideo(file, (state) => { text.textContent = state; }));
+            } catch (error) {
+                toast(error.message);
+            }
+            button.classList.remove('is-busy');
+            text.textContent = 'Upload a video';
+            input.value = '';
+        } });
+        const button = el('label', { className: 'button main wide upload' }, text, input);
+        return button;
+    }
+
+    async function deleteVideo(video) {
+        if (!await ask({ title: 'Delete this video?', text: 'You cannot get it back.', ok: 'Delete' })) return;
+        try {
+            await flush();
+            await api('DELETE', video.remove);
+            videos = videos.filter((item) => item !== video);
+            drawPanel();
+        } catch (error) {
+            toast(error.message);
+        }
+    }
+
+    /** Opens the videos. Resolves to the chosen address, or null. */
+    function pickVideo() {
+        return new Promise((resolve) => {
+            const box = $('#pictures');
+            const finish = (url) => { resolve(url); if (box.open) box.close(); };
+            const shelf = (list) => el('div', { className: 'pictures' }, list.map((video) => el('button', {
+                type: 'button', title: video.label, 'aria-label': video.label, onclick: () => finish(video.url),
+            }, el('img', { src: poster(video.url), alt: '', loading: 'lazy' }))));
+            box.replaceChildren(
+                el('header', {}, el('h2', { id: 'pictures-title', textContent: 'Choose a video' }), el('button', { type: 'button', 'aria-label': 'Close', textContent: '×', onclick: () => box.close() })),
+                videoButton(finish),
+                el('p', { className: 'hint', textContent: `MP4 up to ${data.maxVideo} MB. Short videos of 5 to 20 seconds open fastest on phones.` }),
+                el('div', { className: 'shelf' },
+                    videos.length ? el('h3', { textContent: 'Your videos' }) : null, videos.length ? shelf(videos.map((video) => ({ ...video, label: `Video ${video.id}` }))) : null,
+                    el('h3', { textContent: 'Ready videos, free to use' }), shelf(Object.entries(data.stockVideos).map(([url, label]) => ({ url, label })))));
+            box.onclose = () => resolve(null);
+            box.showModal();
+        });
+    }
+
+    /** A press on an empty picture, gallery or video goes straight to the files. */
     async function fillPicture(id) {
         const type = locate(id)?.node.type;
+        if (type === 'video') {
+            const url = await pickVideo();
+            const video = locate(id)?.node;
+            if (!url || !video) return;
+            video.file = url;
+            changed();
+            return drawPanel();
+        }
         if (type !== 'image' && type !== 'gallery') return openSheet();
         const list = await pickPictures(type === 'gallery');
         const node = locate(id)?.node;

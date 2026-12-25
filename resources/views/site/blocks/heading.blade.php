@@ -1,1 +1,1 @@
-<{{ $b['level'] }} class="h h--{{ $b['size'] }}" dir="auto" style="{{ $r->style(['color' => $r->css($b['color'])]) }}" {!! $r->edit('text', 'Heading') !!}>{{ $b['text'] }}</{{ $b['level'] }}>
+<{{ $b['level'] }} @class(['h', 'h--'.$b['size'], 'h--caps' => $b['caps'], 'h--shine' => $b['shine'], 'h--dark' => $b['shine'] && $r::on($ground) !== '#ffffff']) dir="auto" style="{{ $r->style(['color' => $r->css($b['color'])]) }}" {!! $r->edit('text', 'Heading') !!}>{{ $b['text'] }}</{{ $b['level'] }}>

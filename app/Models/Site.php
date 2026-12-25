@@ -30,6 +30,11 @@ class Site extends Model
         return $this->hasMany(SiteImage::class);
     }
 
+    public function videos(): HasMany
+    {
+        return $this->hasMany(SiteVideo::class);
+    }
+
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);

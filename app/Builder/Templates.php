@@ -15,6 +15,9 @@ class Templates extends Parts
     private const LIST = [
         'launch' => ['landing', 'App or software', 'Dark, with a big violet opening, steps, prices and questions.'],
         'product' => ['landing', 'One product', 'Sells a single product with a full-screen picture and an order button.'],
+        'reel' => ['landing', 'App with video', 'One glowing card: the name, your video in the middle and a big download button.'],
+        'spotlight' => ['landing', 'Product with video', 'Dark and warm: your product turns in the middle, the order button right below.'],
+        'softglow' => ['landing', 'Beauty product with video', 'Light and soft, with your video, how to use it and an order button.'],
         'offer' => ['landing', 'Special offer', 'A countdown, what is included and one clear button.'],
         'event' => ['landing', 'Event or webinar', 'Date countdown, programme, place and questions.'],
         'soon' => ['landing', 'Coming soon', 'One full screen with a picture and a countdown.'],
@@ -166,6 +169,92 @@ class Templates extends Parts
                 self::faq(['How long does delivery take?' => 'Write the usual time here.', 'Can I pay when it arrives?' => 'Write your answer here.', 'Can I send it back?' => 'Explain your rules here.'], ['background' => '$surface']),
                 self::centered([self::heading('Order yours', 'l'), self::heading('Rs 0', 'l', 'h3'), self::text('Send us a message with your name and address. We answer the same day.', 'l'), self::button('Order on WhatsApp', '', 'l'), ['type' => 'contact']],
                     ['image' => Stock::url('glow-teal'), 'shade' => 30, 'space' => 'l', 'anchor' => 'order']),
+            ],
+        ];
+    }
+
+    private static function reel(string $name): array
+    {
+        return [
+            'theme' => self::theme('Emerald', 'poppins', 'inter', 'l', 's'),
+            'header' => ['show' => false],
+            'footer' => ['layout' => 'center'],
+            'sections' => [
+                self::section([['align' => 'center', 'glass' => true, 'shadow' => true, 'space' => 'l', 'blocks' => [
+                    self::badge('Now ready'),
+                    ['caps' => true, 'shine' => true] + self::heading($name, 'xl', 'h1'),
+                    ['color' => '$accent'] + self::heading('Your whole day in one app', 'm'),
+                    self::film('film-phone'),
+                    ...self::lead('Download now', 'Download the app', ''),
+                    self::text('Write here what it costs and which phones it works on.', 's'),
+                ]]], ['image' => Stock::url('glow-teal'), 'shade' => 62, 'width' => 'xs', 'space' => 'm']),
+                self::section([
+                    self::feature('spark', 'Ready in a minute', 'Write how people start using it.', ['background' => '$surface', 'space' => 'm']),
+                    self::feature('shield', 'Safe with you', 'Write how you look after people\'s data.', ['background' => '$surface', 'space' => 'm']),
+                    self::feature('heart', 'Made with care', 'Write what people like most about it.', ['background' => '$surface', 'space' => 'm']),
+                ], ['vertical' => 'stretch', 'gap' => 's']),
+                self::faq(['What does it cost?' => 'Write your answer here.', 'Which phones does it work on?' => 'Write your answer here.', 'How do I install it?' => 'Explain the steps here.'], ['space' => 's']),
+                self::centered([['glow' => true] + self::button('Download the app', '', 'l')], ['space' => 's']),
+            ],
+        ];
+    }
+
+    private static function spotlight(string $name): array
+    {
+        return [
+            'theme' => self::theme('Amber', 'syne', 'manrope', 'l', 'pill'),
+            'header' => ['overlay' => true, 'line' => false],
+            'links' => ['Details' => '#details', 'Questions' => '#questions'],
+            'button' => ['Order now', '#order'],
+            'footer' => ['layout' => 'center'],
+            'sections' => [
+                self::centered([
+                    self::badge('Just arrived'),
+                    ['shine' => true, 'color' => '$accent'] + self::heading('Name of your product', 'xl', 'h1'),
+                    self::text('Say in one sentence why people love it.', 'l'),
+                    self::film('film-headphones'),
+                    ...self::lead('Order yours', 'Order now', '#order'),
+                ], ['background' => '$background', 'space' => 'm', 'width' => 'xs']),
+                self::section([
+                    self::feature('truck', 'To your door', 'Write how long delivery takes and what it costs.', ['border' => true, 'space' => 'm']),
+                    self::feature('card', 'Pay your way', 'Write how people can pay, for example when it arrives.', ['border' => true, 'space' => 'm']),
+                    self::feature('shield', 'Safe to try', 'Write what happens when somebody does not like it.', ['border' => true, 'space' => 'm']),
+                ], ['vertical' => 'stretch', 'gap' => 's', 'space' => 's']),
+                self::section([
+                    [self::picture('headphones', '1-1')],
+                    [self::heading('Made to be used every day'), self::text('Write what it is made of, how it feels and what makes it better than others.', 'l'), self::points(['The first good reason', 'The second good reason', 'The third good reason'])],
+                ], ['vertical' => 'center', 'gap' => 'l', 'anchor' => 'details']),
+                self::faq(['How long does delivery take?' => 'Write the usual time here.', 'Can I pay when it arrives?' => 'Write your answer here.', 'Can I send it back?' => 'Explain your rules here.'], ['background' => '$surface']),
+                self::centered([self::heading('Order yours', 'l'), self::heading('Your price', 'l', 'h3'), self::text('Send us your name and address. We answer the same day.', 'l'), ['glow' => true] + self::button('Order on WhatsApp', '', 'l'), ['type' => 'contact']], ['anchor' => 'order']),
+            ],
+        ];
+    }
+
+    private static function softglow(string $name): array
+    {
+        return [
+            'theme' => self::theme('Rose', 'fraunces', 'dm-sans', 'l', 'pill'),
+            'links' => ['How to use it' => '#use', 'Questions' => '#questions'],
+            'button' => ['Order', '#order'],
+            'sections' => [
+                self::section([['align' => 'center', 'background' => '$background', 'shadow' => true, 'space' => 'l', 'blocks' => [
+                    self::badge('New from '.$name),
+                    self::heading('Name of your product', 'l', 'h1'),
+                    self::text('Soft skin in the morning, calm skin at night.', 'l'),
+                    ['glow' => false] + self::film('film-serum'),
+                    ...self::lead('Try it yourself', 'Order now', '#order'),
+                ]]], ['image' => Stock::url('silk-light'), 'shade' => 0, 'color' => '$text', 'width' => 'xs', 'space' => 'm']),
+                self::section([
+                    [self::heading('How to use it'), self::text('Two minutes, morning and evening.', 'l')],
+                    [self::steps(['Clean your face' => 'Lukewarm water is enough.', 'Take three drops' => 'Warm them between your fingers first.', 'Press, do not rub' => 'Wait a minute before your cream.'])],
+                ], ['gap' => 'l', 'anchor' => 'use']),
+                self::section([
+                    [self::picture('serum', '1-1')],
+                    [self::heading('What is inside'), self::text('List what is in it and what each part does. People read this before they buy.', 'l'), self::points(['First ingredient', 'Second ingredient', 'Third ingredient'])],
+                ], ['vertical' => 'center', 'gap' => 'l', 'background' => '$surface']),
+                self::section([self::review()], ['width' => 's']),
+                self::faq(['Which skin is it for?' => 'Write your answer here.', 'How long does one bottle last?' => 'Write your answer here.', 'How long does delivery take?' => 'Write the usual time here.'], ['space' => 's']),
+                self::centered([self::heading('Order yours'), self::heading('Rs 0', 'l', 'h3'), self::text('Send us your name and address. We answer the same day.', 'l'), self::button('Order on WhatsApp', '', 'l'), ['type' => 'contact']], ['background' => '$surface', 'anchor' => 'order']),
             ],
         ];
     }
