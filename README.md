@@ -28,3 +28,7 @@ Run `php artisan admin:create` and answer the questions. It creates an admin, or
 ## Deploy
 
 Push to `main`. The server runs `deploy.sh` every minute, which pulls new commits, installs packages, runs migrations and rebuilds the caches. To redeploy the current commit, for example after changing `.env` on the server, run `./deploy.sh --force` as the web user.
+
+## Subdomains on the server
+
+A `*` DNS record points every subdomain at the server, and `server/` holds the rest: `install.sh` gets the wildcard certificate, renews it daily when needed, and adds the nginx file. Run it as root once, and again after changing a file in that folder.
