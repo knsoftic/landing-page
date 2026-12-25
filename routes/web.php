@@ -61,6 +61,7 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+    Route::post('/back-to-admin', [Admin\LoginAsController::class, 'destroy'])->name('login-as.stop');
 
     // Open before the email is confirmed, so a mistyped email can be corrected.
     Route::get('/account', [AccountController::class, 'edit'])->name('account.edit');
@@ -128,7 +129,9 @@ Route::middleware(['auth', 'verified', 'can:update,site'])->prefix('services/{si
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::redirect('/', '/admin/requests');
+    Route::get('/', Admin\OverviewController::class)->name('overview');
+    Route::get('/activity', Admin\ActivityController::class)->name('activity');
+    Route::get('/templates', Admin\TemplateController::class)->name('templates');
     Route::get('/requests', [Admin\SubdomainRequestController::class, 'index'])->name('requests.index');
     Route::post('/requests/{subdomainRequest}/approve', [Admin\SubdomainRequestController::class, 'approve'])->name('requests.approve');
     Route::post('/requests/{subdomainRequest}/reject', [Admin\SubdomainRequestController::class, 'reject'])->name('requests.reject');
@@ -137,7 +140,20 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/prices', [Admin\PriceController::class, 'edit'])->name('prices.edit');
     Route::put('/prices', [Admin\PriceController::class, 'update'])->name('prices.update');
     Route::get('/users', [Admin\UserController::class, 'index'])->name('users.index');
+    Route::get('/users/{user}', [Admin\UserController::class, 'show'])->name('users.show');
+    Route::put('/users/{user}', [Admin\UserController::class, 'update'])->name('users.update');
+    Route::delete('/users/{user}', [Admin\UserController::class, 'destroy'])->name('users.destroy');
     Route::post('/users/{user}/confirm', [Admin\UserController::class, 'confirm'])->name('users.confirm');
+    Route::post('/users/{user}/disable', [Admin\UserController::class, 'disable'])->name('users.disable');
+    Route::post('/users/{user}/enable', [Admin\UserController::class, 'enable'])->name('users.enable');
+    Route::post('/users/{user}/reset-link', [Admin\UserController::class, 'resetLink'])->middleware('throttle:6,1')->name('users.reset');
+    Route::put('/users/{user}/admin', [Admin\UserController::class, 'rights'])->middleware('throttle:10,1')->name('users.rights');
+    Route::post('/users/{user}/login-as', [Admin\LoginAsController::class, 'store'])->name('users.login-as');
+    Route::get('/websites', [Admin\WebsiteController::class, 'index'])->name('websites.index');
+    Route::get('/websites/{site}', [Admin\WebsiteController::class, 'show'])->name('websites.show');
+    Route::delete('/websites/{site}', [Admin\WebsiteController::class, 'destroy'])->name('websites.destroy');
+    Route::post('/websites/{site}/disable', [Admin\WebsiteController::class, 'disable'])->name('websites.disable');
+    Route::post('/websites/{site}/enable', [Admin\WebsiteController::class, 'enable'])->name('websites.enable');
     Route::get('/email', [Admin\EmailSettingsController::class, 'edit'])->name('email.edit');
     Route::put('/email', [Admin\EmailSettingsController::class, 'update'])->middleware('throttle:10,1')->name('email.update');
     Route::delete('/email', [Admin\EmailSettingsController::class, 'destroy'])->name('email.destroy');

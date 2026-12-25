@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Activity;
 use App\Models\Setting;
 use App\Support\Money;
 use App\Support\NamePrice;
@@ -58,6 +59,8 @@ class PriceController extends Controller
         }
 
         Setting::updateOrCreate(['key' => 'prices'], ['value' => ['on' => $on, 'currency' => $data['currency'], 'steps' => $steps, 'methods' => $methods]]);
+
+        Activity::record('prices.changed');
 
         return back()->with('status', $on ? 'Saved. New orders use these prices.' : 'Saved. Names cost nothing at the moment.');
     }

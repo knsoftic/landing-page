@@ -23,6 +23,7 @@
             <button type="button" class="square" id="undo" aria-label="Undo" title="Undo" disabled><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 5 5v2" /></svg></button>
             <button type="button" class="square" id="redo" aria-label="Redo" title="Redo" disabled><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 6l5 5-5 5M20 11H10a5 5 0 0 0-5 5v2" /></svg></button>
         </div>
+        <x-viewing-as class="viewing-as--top" />
         <span id="state" role="status"></span>
         <button type="button" id="preview" class="top__preview"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" /></svg><span>Preview</span></button>
         <button type="button" id="publish" class="main">Publish</button>

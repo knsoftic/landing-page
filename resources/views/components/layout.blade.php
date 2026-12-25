@@ -12,6 +12,7 @@
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
+    <x-viewing-as />
     <header class="site-header">
         <div class="container site-header__row">
             <a class="logo" href="{{ route('home') }}">
@@ -22,6 +23,7 @@
                     @unless ($panel)
                         <a href="{{ route('dashboard') }}">My panel</a>
                     @endunless
+                    @if (auth()->user()->is_admin)<a class="nav__main" href="{{ route('admin.overview') }}">Admin panel</a>@endif
                     <form method="post" action="{{ route('logout') }}">
                         @csrf
                         <button class="nav__button" type="submit">Log out</button>
@@ -52,18 +54,7 @@
     <footer class="container site-footer">
         <p>&copy; {{ date('Y') }} HiringPost</p>
     </footer>
-    <script>
-        // A second press of the same button does not send the form again.
-        document.addEventListener('submit', (event) => {
-            if (event.target.dataset.sent) return event.preventDefault();
-            event.target.dataset.sent = 'yes';
-            event.submitter?.setAttribute('aria-disabled', 'true');
-        });
-        window.addEventListener('pageshow', () => document.querySelectorAll('form[data-sent]').forEach((form) => {
-            delete form.dataset.sent;
-            form.querySelector('[aria-disabled]')?.removeAttribute('aria-disabled');
-        }));
-    </script>
+    <x-form-guard />
     @stack('scripts')
 </body>
 </html>

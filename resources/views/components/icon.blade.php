@@ -9,6 +9,11 @@
         'users' => 'M9 5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM2.5 20c.7-3.5 3.2-5 6.5-5s5.8 1.5 6.5 5M16 5.5a3 3 0 0 1 0 6M18 15.5c2 .6 3.2 2 3.6 4.5',
         'prices' => 'M4 4h8l8 8-8 8-8-8zM8.5 8.5h.01',
         'email' => 'M3 6h18v12H3zM3 7l9 7 9-7',
+        'websites' => 'M3 5h18v14H3zM3 9.5h18M6.5 7.25h.01M9 7.25h.01',
+        'templates' => 'M4 4h16v5H4zM4 13h7v7H4zM15 13h5v7h-5z',
+        'activity' => 'M3 12h4l3-8 4 16 3-8h4',
+        'menu' => 'M4 7h16M4 12h16M4 17h16',
+        'login' => 'M14 4h5v16h-5M4 12h11M11 8l4 4-4 4',
         'requests' => 'M4 13l3-8h10l3 8v6H4zM4 13h5l1 3h4l1-3h5',
     ];
 @endphp

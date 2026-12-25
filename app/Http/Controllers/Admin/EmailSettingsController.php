@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Activity;
 use App\Models\Setting;
 use App\Support\ServerMail;
 use Illuminate\Http\RedirectResponse;
@@ -61,12 +62,15 @@ class EmailSettingsController extends Controller
 
         Setting::updateOrCreate(['key' => 'smtp'], ['value' => $smtp]);
 
+        Activity::record('smtp.changed');
+
         return back()->with('status', "Saved. The login works, and emails now go out from {$smtp['from']}.");
     }
 
     public function destroy(): RedirectResponse
     {
         Setting::whereKey('smtp')->delete();
+        Activity::record('smtp.changed');
 
         return back()->with('status', 'Removed. Emails go through the server itself again.');
     }

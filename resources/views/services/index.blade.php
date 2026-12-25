@@ -10,8 +10,10 @@
     @else
         <ul class="request-list">
             @foreach ($sites as $site)
-                <x-service :address="$site->address()" state="approved" label="Active" :meta="'since '.$site->created_at->format('j F Y')">
-                    @if (! $site->published_at)
+                <x-service :address="$site->address()" :state="$site->disabled_at ? 'rejected' : 'approved'" :label="$site->disabled_at ? 'Switched off' : 'Active'" :meta="'since '.$site->created_at->format('j F Y')">
+                    @if ($site->disabled_at)
+                        <p>We have taken this website offline, so visitors cannot open it. Please write to us.</p>
+                    @elseif (! $site->published_at)
                         <p>Your website is not online yet. Open the page builder, make it yours and publish it.</p>
                     @elseif ($site->hasUnpublishedChanges())
                         <p>Online since {{ $site->published_at->diffForHumans() }}. You have changes that are not published yet.</p>

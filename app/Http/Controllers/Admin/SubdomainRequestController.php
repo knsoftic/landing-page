@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Actions\ReviewSubdomainRequest;
 use App\Enums\RequestStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Activity;
 use App\Models\Payment;
 use App\Models\SubdomainRequest;
 use App\Notifications\AddressReviewed;
 use App\Notifications\PaymentNotFound;
 use App\Support\Money;
+use App\Support\Search;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,12 +33,9 @@ class SubdomainRequestController extends Controller
             ->with(['user', 'reviewer', 'payments' => fn ($query) => $query->latest('id')])
             ->where('status', $status)
             ->when($search !== '', function (Builder $query) use ($search) {
-                $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search).'%';
-                $query->where(fn (Builder $query) => $query
-                    ->whereRaw("subdomain like ? escape '!'", [$like])
-                    ->orWhereHas('user', fn (Builder $user) => $user
-                        ->whereRaw("(name like ? escape '!' or email like ? escape '!')", [$like, $like]))
-                    ->orWhereHas('payments', fn (Builder $payment) => $payment->whereRaw("reference like ? escape '!'", [$like])));
+                $query->where(fn (Builder $query) => Search::in($query, ['subdomain'], $search)
+                    ->orWhereHas('user', fn (Builder $user) => Search::in($user, ['name', 'email'], $search))
+                    ->orWhereHas('payments', fn (Builder $payment) => Search::in($payment, ['reference'], $search)));
             })
             // The oldest request waits longest, so it comes first; reviewed ones show the newest first.
             ->when(in_array($status, [RequestStatus::Pending, RequestStatus::Unpaid], true),
@@ -59,6 +58,7 @@ class SubdomainRequestController extends Controller
     public function approve(Request $request, SubdomainRequest $subdomainRequest, ReviewSubdomainRequest $review): RedirectResponse
     {
         $site = $review->approve($subdomainRequest, $request->user());
+        Activity::record('name.approved', $subdomainRequest->user, $site, $site->address());
         defer(fn () => $subdomainRequest->user->notify(new AddressReviewed($subdomainRequest)));
 
         return back()->with('status', "Approved. {$site->address()} now belongs to {$subdomainRequest->user->name}.");
@@ -70,6 +70,7 @@ class SubdomainRequestController extends Controller
         $note = $request->validate(['note' => ['nullable', 'string', 'max:500']])['note'] ?? null;
 
         $review->askAgain($subdomainRequest, $request->user(), $note);
+        Activity::record('name.unpaid', $subdomainRequest->user, detail: $subdomainRequest->address());
         defer(fn () => $subdomainRequest->user->notify(new PaymentNotFound($subdomainRequest, $note)));
 
         return back()->with('status', "We asked {$subdomainRequest->user->name} to check the payment for {$subdomainRequest->address()}.");
@@ -87,6 +88,7 @@ class SubdomainRequestController extends Controller
         $data = $request->validate(['reason' => ['nullable', 'string', 'max:500']]);
 
         $review->reject($subdomainRequest, $request->user(), $data['reason'] ?? null);
+        Activity::record('name.rejected', $subdomainRequest->user, detail: $subdomainRequest->address());
         defer(fn () => $subdomainRequest->user->notify(new AddressReviewed($subdomainRequest)));
 
         return back()->with('status', "Rejected the request for {$subdomainRequest->address()}.");

@@ -9,6 +9,7 @@ use App\Builder\Renderer;
 use App\Builder\Schema;
 use App\Builder\Stock;
 use App\Builder\Templates;
+use App\Models\Activity;
 use App\Models\Site;
 use App\Store\Samples;
 use App\Store\Storefront;
@@ -68,7 +69,12 @@ class BuilderController extends Controller
         $begun = Site::whereKey($site->id)->whereNull('draft')->update([
             'draft' => json_encode($this->fresh($site, $template)),
             'draft_version' => 1,
+            'template' => $template,
+            'template_at' => now(),
         ]);
+        if ($begun) {
+            Activity::record('design.chosen', $site->user, $site, Templates::all()[$template]['label']);
+        }
 
         // A store design also opens the store and brings products to look at.
         if ($begun && ($samples = Templates::samples($template)) && $site->store === null) {
@@ -93,6 +99,7 @@ class BuilderController extends Controller
             return response()->json(['message' => 'This website was changed in another window.'], 409);
         }
 
+        Activity::record('site.edited', $site->user, $site, together: true);
         $renderer = $this->editor($site, $document, $request->string('page'));
 
         return response()->json([
@@ -143,6 +150,7 @@ class BuilderController extends Controller
         $site->published = $site->draft;
         $site->published_at = now();
         $site->save();
+        Activity::record('site.published', $site->user, $site);
 
         return response()->json(['address' => $site->url()]);
     }
@@ -152,7 +160,11 @@ class BuilderController extends Controller
     {
         $site->draft = $site->published;
         $site->draft_version++;
+        if ($site->published === null) {
+            $site->template = $site->template_at = null;
+        }
         $site->save();
+        Activity::record('site.discarded', $site->user, $site);
 
         return redirect()->route('builder.show', $site);
     }

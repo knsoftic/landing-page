@@ -15,6 +15,9 @@ class User extends Authenticatable implements MustVerifyEmail
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    /** What people read when their account is switched off. */
+    public const CLOSED = 'This account is switched off. Please write to us if you think this is a mistake.';
+
     /**
      * The attributes that are mass assignable.
      *
@@ -48,6 +51,8 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_admin' => 'boolean',
+            'disabled_at' => 'datetime',
+            'last_seen_at' => 'datetime',
         ];
     }
 
@@ -69,6 +74,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function sites(): HasMany
     {
         return $this->hasMany(Site::class);
+    }
+
+    public function activities(): HasMany
+    {
+        return $this->hasMany(Activity::class);
     }
 
     public function subdomainRequests(): HasMany

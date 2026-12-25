@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Activity;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -37,7 +38,9 @@ class AccountController extends Controller
             return back()->with('status', 'This is already your email.');
         }
 
+        $old = $user->email;
         $user->forceFill(['email' => $data['email'], 'email_verified_at' => null])->save();
+        Activity::record('email.changed', detail: "{$old} → {$user->email}");
         defer(fn () => $user->sendEmailVerificationNotification());
 
         return back()->with('status', "Email changed. Open the link we sent to {$user->email} to confirm it.");
@@ -58,6 +61,7 @@ class AccountController extends Controller
 
         // Other devices are logged out too, because their session holds the old password hash.
         $request->user()->update(['password' => $data['password']]);
+        Activity::record('password.changed');
 
         return back()->with('status', 'Password changed. Your other devices are logged out.');
     }

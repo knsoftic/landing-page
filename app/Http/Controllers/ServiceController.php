@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\RequestStatus;
 use App\Http\Requests\StoreSubdomainRequest;
+use App\Models\Activity;
 use App\Models\SubdomainRequest;
 use App\Models\User;
 use App\Notifications\AddressRequested;
@@ -52,6 +53,7 @@ class ServiceController extends Controller
             'pay_until' => $price ? now()->addDays(NamePrice::HOLD_DAYS) : null,
         ]);
         $subdomainRequest->save();
+        Activity::record('name.ordered', detail: $subdomainRequest->address());
         $request->session()->forget('wanted_name');
 
         if ($price) {

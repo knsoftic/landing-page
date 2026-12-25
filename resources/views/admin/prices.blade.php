@@ -7,7 +7,7 @@
     // Always one empty row to fill in.
     $count = min(NamePrice::MAX_METHODS, max(2, count(array_filter($rows, fn ($row) => implode('', array_map(strval(...), $row)) !== '')) + 1));
 @endphp
-<x-layout title="Prices and payment" panel>
+<x-admin-layout title="Prices and payment">
     <div class="page-head"><h1>Prices and payment</h1></div>
     @if (! $settings['on'])
         <p class="notice notice--wait">Names cost nothing at the moment. Check the prices, add an account that customers pay to, and switch it on.</p>
@@ -45,4 +45,4 @@
         @endfor
         <button class="button" type="submit">Save</button>
     </form>
-</x-layout>
+</x-admin-layout>

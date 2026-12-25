@@ -399,3 +399,7 @@ tbody th { font-weight: 600; }
 .paid dt { font-size: 0.875rem; color: var(--ink-soft); }
 .paid dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .paid img { display: block; width: 96px; height: 128px; object-fit: cover; object-position: top; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); }
+
+/* An admin is using somebody's account */
+.viewing-as { position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 16px; padding: 8px 20px; background: #ffc857; color: #2b1d00; }
+.viewing-as button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 8px; background: #2b1d00; color: #fff; font-weight: 600; cursor: pointer; }

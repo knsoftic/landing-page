@@ -38,7 +38,7 @@ class ShopController extends Controller
 
     private function site(string $subdomain): Site
     {
-        $site = Site::where('subdomain', strtolower($subdomain))->whereNotNull('published')->firstOrFail();
+        $site = Site::where('subdomain', strtolower($subdomain))->online()->firstOrFail();
         abort_unless((bool) $site->shop(), 404);
         app()->setLocale($site->published['settings']['language']);
 

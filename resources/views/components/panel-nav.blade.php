@@ -5,14 +5,6 @@
         'Domains' => ['domains' => ['Domain checker', 'domains']],
         'Settings' => ['account.edit' => ['Account', 'account']],
     ];
-    if (auth()->user()->is_admin) {
-        $groups['Admin'] = [
-            'admin.requests.index' => ['Requests', 'requests'],
-            'admin.users.index' => ['Users', 'users'],
-            'admin.prices.edit' => ['Prices and payment', 'prices'],
-            'admin.email.edit' => ['Email settings', 'email'],
-        ];
-    }
 @endphp
 <nav class="panel-nav" aria-label="Panel">
     <button class="panel-nav__toggle button button--quiet" type="button" aria-expanded="false" aria-controls="panel-links">Menu</button>

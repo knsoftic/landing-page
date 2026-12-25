@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\RequestStatus;
+use App\Models\Activity;
 use App\Models\Payment;
 use App\Models\SubdomainRequest;
 use App\Models\User;
@@ -64,6 +65,7 @@ class OrderPaymentController extends Controller
             Storage::disk('local')->delete(array_filter([$receipt]));
             throw $problem;
         }
+        Activity::record('name.paid', detail: $order->address());
         defer(fn () => Notification::send(User::mailableAdmins()->get(), new AddressRequested($order)));
 
         return redirect()->route('services.index')->with('status', 'Thank you. We check your payment and email you the answer.');
@@ -73,7 +75,9 @@ class OrderPaymentController extends Controller
     public function destroy(Request $request, SubdomainRequest $order): RedirectResponse
     {
         $this->check($request, $order);
-        SubdomainRequest::whereKey($order->id)->where('status', RequestStatus::Unpaid)->update(['status' => RequestStatus::Cancelled]);
+        if (SubdomainRequest::whereKey($order->id)->where('status', RequestStatus::Unpaid)->update(['status' => RequestStatus::Cancelled])) {
+            Activity::record('name.cancelled', detail: $order->address());
+        }
 
         return redirect()->route('services.index')->with('status', "Your order for {$order->address()} is cancelled.");
     }

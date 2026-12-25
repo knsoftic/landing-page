@@ -11,7 +11,7 @@ class LoginTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_people_land_on_their_dashboard_and_admins_on_the_requests(): void
+    public function test_people_land_on_their_dashboard_and_admins_on_the_overview(): void
     {
         $user = User::factory()->create();
         $this->post('/login', ['email' => strtoupper($user->email), 'password' => 'password'])->assertRedirect('/dashboard');
@@ -21,7 +21,7 @@ class LoginTest extends TestCase
         $this->assertGuest();
 
         $admin = User::factory()->admin()->create();
-        $this->post('/login', ['email' => $admin->email, 'password' => 'password'])->assertRedirect('/admin/requests');
+        $this->post('/login', ['email' => $admin->email, 'password' => 'password'])->assertRedirect('/admin');
     }
 
     public function test_a_wrong_password_is_refused_and_repeated_tries_are_slowed(): void

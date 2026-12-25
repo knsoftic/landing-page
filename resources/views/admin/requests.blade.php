@@ -1,5 +1,5 @@
 @use('App\Enums\RequestStatus')
-<x-layout title="Requests" panel>
+<x-admin-layout title="Requests">
     <div class="page-head">
         <h1>Address requests</h1>
         <form class="search" method="get" role="search">
@@ -114,4 +114,4 @@
 
         <x-pager :items="$requests" />
     @endif
-</x-layout>
+</x-admin-layout>

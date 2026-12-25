@@ -6,6 +6,7 @@ use App\Builder\Document;
 use App\Builder\Stock;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\SiteImageController;
+use App\Models\Activity;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\Site;
@@ -55,6 +56,7 @@ class ProductController extends Controller
         }
         $data = $this->validated($request, $site);
         $site->products()->create($data + ['slug' => Product::freeSlug($site, $data['name'])]);
+        Activity::record('product.added', $site->user, $site, $data['name']);
 
         return redirect()->route('store.products.index', $site)->with('status', "“{$data['name']}” is in your store.");
     }
@@ -63,6 +65,7 @@ class ProductController extends Controller
     public function update(Request $request, Site $site, Product $product): RedirectResponse
     {
         $product->update($this->validated($request, $site) + ['is_sample' => false]);
+        Activity::record('product.changed', $site->user, $site, $product->name);
 
         return redirect()->route('store.products.index', $site)->with('status', "“{$product->name}” is saved.");
     }
@@ -70,6 +73,7 @@ class ProductController extends Controller
     public function destroy(Site $site, Product $product): RedirectResponse
     {
         $product->delete();
+        Activity::record('product.deleted', $site->user, $site, $product->name);
 
         return redirect()->route('store.products.index', $site)->with('status', "“{$product->name}” is deleted.");
     }

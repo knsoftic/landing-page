@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Store;
 
 use App\Http\Controllers\Controller;
+use App\Models\Activity;
 use App\Models\Order;
 use App\Models\Site;
 use Illuminate\Http\RedirectResponse;
@@ -54,6 +55,8 @@ class OrderController extends Controller
         if (isset($data['paid'])) {
             $order->update(['paid_at' => $data['paid'] ? now() : null]);
         }
+
+        Activity::record('order.changed', $site->user, $site, "#{$order->number}");
 
         return back()->with('status', "Order #{$order->number} is saved.");
     }

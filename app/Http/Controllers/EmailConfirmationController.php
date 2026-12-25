@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Activity;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,7 +34,10 @@ class EmailConfirmationController extends Controller
 
     public function confirm(EmailVerificationRequest $request): RedirectResponse
     {
-        $request->fulfill();
+        if (! $request->user()->hasVerifiedEmail()) {
+            $request->fulfill();
+            Activity::record('email.confirmed');
+        }
 
         return redirect()
             ->route($request->session()->get('wanted_name') ? 'services.create' : 'dashboard')

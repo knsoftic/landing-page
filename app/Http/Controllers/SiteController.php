@@ -17,7 +17,10 @@ class SiteController extends Controller
             return redirect()->away(rtrim(config('app.url'), '/').'/'.$path, 301);
         }
 
-        $site = Site::where('subdomain', strtolower($subdomain))->first();
+        $site = Site::with('user')->where('subdomain', strtolower($subdomain))->first();
+        if ($site?->isOffline()) {
+            return response()->view('sites.paused', ['site' => $site], 503);
+        }
 
         if (! $site?->published) {
             return $site && $path === ''

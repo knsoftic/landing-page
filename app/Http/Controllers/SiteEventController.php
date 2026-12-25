@@ -13,7 +13,7 @@ class SiteEventController extends Controller
 {
     public function store(Request $request, string $subdomain): Response
     {
-        $site = Site::where('subdomain', strtolower($subdomain))->whereNotNull('published')->first(['id', 'subdomain']);
+        $site = Site::where('subdomain', strtolower($subdomain))->online()->first(['id', 'subdomain']);
         $type = $request->input('type');
         $text = fn (string $key) => is_string($value = $request->input($key)) ? $value : null;
 

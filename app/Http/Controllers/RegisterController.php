@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\RegisterRequest;
+use App\Models\Activity;
 use App\Models\User;
 use App\Support\SubdomainName;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -32,6 +33,7 @@ class RegisterController extends Controller
         try {
             $user = User::create($request->validated());
             Auth::login($user);
+            Activity::record('register');
             defer(fn () => $user->sendEmailVerificationNotification());
         } catch (UniqueConstraintViolationException) {
             // The button was pressed twice and the first press made the account just now.

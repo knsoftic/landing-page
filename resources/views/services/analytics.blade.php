@@ -5,8 +5,6 @@
 
     $zone = config('sites.time_zone');
     $totals = $report->totals();
-    $top = Report::ceiling($daily->max('visitors'));
-    $marks = $report->days <= 7 ? range(0, $report->days - 1) : [0, intdiv($report->days, 2), $report->days - 1];
     $local = fn (string $time) => Carbon::parse($time, 'UTC')->timezone($zone);
 @endphp
 <x-layout :title="'Analytics for '.$site->address()" panel>
@@ -35,18 +33,7 @@
             @endforeach
         </dl>
 
-        <section class="card chart-card" aria-labelledby="daily">
-            <h2 id="daily">Visitors per day</h2>
-            <div class="chart" tabindex="0" role="group" aria-label="Visitors per day. Use the arrow keys to read each day.">
-                <div class="chart__scale" aria-hidden="true"><span>{{ number_format($top) }}</span><span>{{ number_format($top / 2) }}</span><span>0</span></div>
-                <div class="chart__plot">
-                    @foreach ($daily as $row)
-                        <span class="chart__day" data-name="{{ $row['day']->format('l, j F') }}" data-main="{{ $row['visitors'] }} {{ Str::plural('visitor', $row['visitors']) }}" data-rest="{{ $row['views'] }} {{ Str::plural('page view', $row['views']) }}, {{ $row['clicks'] }} {{ Str::plural('click', $row['clicks']) }}"><i style="height:{{ round($row['visitors'] / $top * 100, 2) }}%"></i></span>
-                    @endforeach
-                    <div class="chart__tip" role="status" hidden></div>
-                </div>
-                <div @class(['chart__names', 'chart__names--all' => count($marks) > 3]) aria-hidden="true">@foreach ($marks as $mark)<span>{{ $daily[$mark]['day']->format('j M') }}</span>@endforeach</div>
-            </div>
+        <x-day-chart id="daily" title="Visitors per day" label="Visitors" :rows="$daily->map(fn ($row) => ['day' => $row['day'], 'value' => $row['visitors'], 'main' => $row['visitors'].' '.Str::plural('visitor', $row['visitors']), 'rest' => $row['views'].' '.Str::plural('page view', $row['views']).', '.$row['clicks'].' '.Str::plural('click', $row['clicks'])])">
             <details class="more">
                 <summary>Show as a table</summary>
                 <div class="table-box" tabindex="0" role="region" aria-label="Numbers per day">
@@ -60,7 +47,7 @@
                     </table>
                 </div>
             </details>
-        </section>
+        </x-day-chart>
 
         <section class="card chart-card" aria-labelledby="buttons">
             <h2 id="buttons">Buttons and links</h2>

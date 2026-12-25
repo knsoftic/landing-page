@@ -186,3 +186,8 @@ dialog a { color: var(--accent); font-weight: 600; }
     #toast { bottom: 84px; }
     .icons { grid-template-columns: repeat(7, 1fr); }
 }
+
+/* An admin is using somebody's account */
+.viewing-as--top { display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 12px; border-radius: 10px; background: #ffc857; color: #2b1d00; font-size: 0.875rem; white-space: nowrap; }
+.viewing-as--top button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: #2b1d00; color: #fff; font-weight: 600; cursor: pointer; }
+@media (max-width: 1100px) { .viewing-as--top > span { display: none; } .viewing-as--top { padding: 4px; } }

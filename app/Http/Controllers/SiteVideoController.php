@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Activity;
 use App\Models\Site;
 use App\Models\SiteVideo;
 use App\Support\Film;
@@ -43,6 +44,8 @@ class SiteVideoController extends Controller
         $name = Str::lower(Str::random(20))."-{$width}x{$height}.".($file->getMimeType() === 'video/webm' ? 'webm' : 'mp4');
         $path = Storage::disk('media')->putFileAs((string) $site->id, $file, $name);
         Storage::disk('media')->put(SiteVideo::poster($path), $poster);
+
+        Activity::record('video.added', $site->user, $site);
 
         return response()->json(self::describe($site->videos()->create(['path' => $path, 'bytes' => $file->getSize()])), 201);
     }

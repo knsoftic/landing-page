@@ -1,4 +1,4 @@
-<x-layout title="Email settings" panel>
+<x-admin-layout title="Email settings">
     <div class="page-head"><h1>Email settings</h1></div>
     <div class="stack">
         <p>
@@ -33,4 +33,4 @@
             </form>
         @endif
     </div>
-</x-layout>
+</x-admin-layout>

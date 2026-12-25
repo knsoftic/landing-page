@@ -2,9 +2,12 @@
 
 namespace App\Models;
 
+use App\Builder\Templates;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Site extends Model
 {
@@ -22,6 +25,8 @@ class Site extends Model
             'published' => 'array',
             'store' => 'array',
             'published_at' => 'datetime',
+            'template_at' => 'datetime',
+            'disabled_at' => 'datetime',
         ];
     }
 
@@ -78,6 +83,36 @@ class Site extends Model
     public function events(): HasMany
     {
         return $this->hasMany(SiteEvent::class);
+    }
+
+    public function activities(): HasMany
+    {
+        return $this->hasMany(Activity::class);
+    }
+
+    /** For lists: everything except the two documents, which can be very long. "begun" says whether a design was chosen. */
+    public function scopeShort(Builder $query): void
+    {
+        $query->select(array_map($this->qualifyColumn(...), ['id', 'user_id', 'subdomain', 'store', 'template', 'template_at', 'published_at', 'disabled_at', 'created_at', 'updated_at']))
+            ->selectRaw('draft is not null as begun')->withCasts(['begun' => 'boolean']);
+    }
+
+    /** Websites that visitors can open. */
+    public function scopeOnline(Builder $query): void
+    {
+        $query->whereNotNull('published')->whereNull('disabled_at')->whereRelation('user', 'disabled_at', null);
+    }
+
+    /** An admin has switched off the website, or the whole account. */
+    public function isOffline(): bool
+    {
+        return $this->disabled_at !== null || $this->user->disabled_at !== null;
+    }
+
+    /** The name of the design it started with. */
+    public function templateName(): ?string
+    {
+        return $this->template ? Templates::all()[$this->template]['label'] ?? Str::headline($this->template) : null;
     }
 
     public function hasUnpublishedChanges(): bool

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Store;
 
 use App\Http\Controllers\Controller;
+use App\Models\Activity;
 use App\Models\Site;
 use App\Store\Sales;
 use App\Store\Samples;
@@ -48,6 +49,9 @@ class StoreController extends Controller
 
         // A second press must not add the products twice.
         $opened = Site::whereKey($site->id)->whereNull('store')->update(['store' => json_encode(['currency' => $data['currency']] + Site::STORE)]);
+        if ($opened) {
+            Activity::record('store.opened', $site->user, $site);
+        }
         if ($opened && ($data['samples'] ?? null)) {
             Samples::add($site, $data['samples']);
         }
@@ -110,6 +114,7 @@ class StoreController extends Controller
             return back()->withInput()->withErrors(['cod' => 'Customers need at least one way to pay.']);
         }
         $site->update(['store' => $settings]);
+        Activity::record('store.changed', $site->user, $site, together: true);
 
         return back()->with('status', 'Saved.');
     }

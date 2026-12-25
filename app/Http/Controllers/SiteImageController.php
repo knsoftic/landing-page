@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Activity;
 use App\Models\Site;
 use App\Models\SiteImage;
 use App\Support\Picture;
@@ -34,6 +35,8 @@ class SiteImageController extends Controller
         if (! $size) {
             throw ValidationException::withMessages(['image' => 'This picture could not be read. Try another one.']);
         }
+
+        Activity::record('picture.added', $site->user, $site, together: true);
 
         return response()->json(self::describe($site->images()->create(['path' => $path] + $size)), 201);
     }
