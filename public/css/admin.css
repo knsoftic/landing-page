@@ -1,4 +1,8 @@
 /* The admin panel. Loaded after app.css, which has the colors, buttons, cards, tables and forms. */
+/* The colors of the admin panel are its own, so that nobody mistakes it for a customer's panel. */
+body.admin {
+    --ink: #17163a; --ink-soft: #55547a; --page: #f4f5fb; --surface: #ffffff; --line: #dcddec; --line-strong: #8a8aab; --accent: #4338ca; --accent-dark: #342ba3; --accent-tint: #e9e8fb; --good: #0b6b4a; --good-tint: #dcf3e8; --wait: #7a4b00; --wait-tint: #fdeecb; --bad: #b3261e; --bad-tint: #fbe4e2; --radius: 10px; --radius-large: 16px;
+}
 body.admin { --side: 248px; --side-ink: #b9b7dc; display: grid; grid-template-columns: var(--side) minmax(0, 1fr); min-height: 100vh; background: #eef0f7; }
 
 /* Links on the left */

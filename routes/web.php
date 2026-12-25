@@ -7,6 +7,7 @@ use App\Http\Controllers\BuilderController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DomainController;
 use App\Http\Controllers\EmailConfirmationController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\OrderPaymentController;
 use App\Http\Controllers\PasswordResetController;
@@ -38,7 +39,12 @@ Route::domain('{subdomain}.'.config('sites.root_domain'))
     ->where(['subdomain' => '[^.]+', 'path' => '.*'])
     ->name('site');
 
-Route::view('/', 'home')->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/designs/{template}/{name?}/{path?}', [HomeController::class, 'design'])
+    ->where(['name' => '[a-z0-9-]{1,'.config('sites.max_length').'}', 'path' => '.*'])
+    ->withoutMiddleware('web')
+    ->middleware('throttle:60,1,designs')
+    ->name('design');
 
 // Runs without a session: it can overlap with a form submit and would otherwise use up its error messages.
 Route::get('/availability', [DomainController::class, 'availability'])
