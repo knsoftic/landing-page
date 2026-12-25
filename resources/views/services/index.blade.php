@@ -18,9 +18,13 @@
                     @else
                         <p>Online, last published {{ $site->published_at->diffForHumans() }}.</p>
                     @endif
+                    @if ($site->new_orders)
+                        <p><a href="{{ route('store.orders.index', [$site, 'status' => 'new']) }}"><strong>{{ $site->new_orders }} new {{ Str::plural('order', $site->new_orders) }}</strong></a> in your store.</p>
+                    @endif
                     <div class="button-row">
                         <a class="button" href="{{ route('builder.show', $site) }}">Open page builder</a>
                         <a class="button button--quiet" href="{{ route('analytics', $site) }}">Analytics</a>
+                        <a class="button button--quiet" href="{{ route('store.show', $site) }}">Store</a>
                         <a class="button button--quiet" href="{{ $site->url() }}">Open website</a>
                     </div>
                 </x-service>

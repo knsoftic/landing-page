@@ -40,6 +40,7 @@ class ShopController extends Controller
     {
         $site = Site::where('subdomain', strtolower($subdomain))->whereNotNull('published')->firstOrFail();
         abort_unless((bool) $site->shop(), 404);
+        app()->setLocale($site->published['settings']['language']);
 
         return $site;
     }

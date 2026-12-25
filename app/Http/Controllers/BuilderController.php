@@ -42,6 +42,7 @@ class BuilderController extends Controller
             'icons' => Icons::PATHS,
             'stock' => Stock::pictures(),
             'categories' => (object) $site->categories()->orderBy('name')->pluck('name', 'slug')->all(),
+            'shop' => $site->store === null ? [] : [['/shop', 'Shop'], ['/cart', 'Cart'], ...$site->categories()->orderBy('name')->get()->map(fn ($category) => ["/shop?category={$category->slug}", $category->name])],
             'images' => $site->images()->latest('id')->get()->map(SiteImageController::describe(...)),
             'address' => $site->url(),
             'urls' => [

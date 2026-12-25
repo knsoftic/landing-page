@@ -9,7 +9,7 @@ namespace App\Builder;
  */
 class Templates extends Parts
 {
-    public const GROUPS = ['landing' => 'Landing pages', 'business' => 'Business', 'portfolio' => 'Portfolio', 'other' => 'Other'];
+    public const GROUPS = ['landing' => 'Landing pages', 'store' => 'Online stores', 'business' => 'Business', 'portfolio' => 'Portfolio', 'other' => 'Other'];
 
     /** Key => [group, name, what it is for]. Each key has a method below that builds it. */
     private const LIST = [
@@ -18,6 +18,11 @@ class Templates extends Parts
         'offer' => ['landing', 'Special offer', 'A countdown, what is included and one clear button.'],
         'event' => ['landing', 'Event or webinar', 'Date countdown, programme, place and questions.'],
         'soon' => ['landing', 'Coming soon', 'One full screen with a picture and a countdown.'],
+        'living' => ['store', 'Home and living store', 'Warm and calm, with a large opening picture and your newest things.'],
+        'beauty' => ['store', 'Beauty store', 'Soft rose colors, products first, then what makes them good.'],
+        'gadgets' => ['store', 'Gadget store', 'Dark and sharp, for sound, watches and phones.'],
+        'fashion' => ['store', 'Fashion store', 'Big type and clear categories for bags and accessories.'],
+        'bakery' => ['store', 'Bakery store', 'Cakes and coffee to order, with how it works and opening hours.'],
         'business' => ['business', 'Company', 'Services, how you work, reviews and contact.'],
         'food' => ['business', 'Restaurant and cafe', 'Menu with prices, pictures and opening hours.'],
         'salon' => ['business', 'Salon and spa', 'Treatments, price list and booking button.'],
@@ -39,7 +44,7 @@ class Templates extends Parts
     ];
 
     /** The designs with a store => the set of products from Samples. */
-    private const SAMPLES = [];
+    private const SAMPLES = ['living' => 'home', 'beauty' => 'beauty', 'gadgets' => 'gadgets', 'fashion' => 'fashion', 'bakery' => 'bakery'];
 
     /** @return array<string, array{group: string, label: string, about: string}> */
     public static function all(): array
@@ -243,7 +248,152 @@ class Templates extends Parts
         ];
     }
 
-    // Business --------------------------------------------------------------------------------
+    // Online stores ---------------------------------------------------------------------------
+
+    /** Products of the store with a title and a button to the whole shop. */
+    private static function shelf(string $title, array $products = [], array $settings = []): array
+    {
+        return self::section([[self::heading($title), $products + ['type' => 'products', 'count' => 4, 'columns' => '4'], self::button('See everything', '/shop')]], $settings);
+    }
+
+    private static function promises(array $settings = []): array
+    {
+        return self::section([
+            self::feature('truck', 'Delivered to your door', 'Write here how long it takes and where you send to.'),
+            self::feature('shield', 'Pay when it arrives', 'Cash on delivery or by bank transfer, as you like.'),
+            self::feature('phone', 'We are here', 'Call or write to us, and a real person answers.'),
+        ], $settings);
+    }
+
+    private static function living(string $name): array
+    {
+        return [
+            'theme' => self::theme('Sand', 'fraunces', 'dm-sans', 's', 's'),
+            'header' => ['overlay' => true, 'line' => false],
+            'links' => ['Shop' => '/shop', 'Decor' => '/shop?category=decor', 'Kitchen' => '/shop?category=kitchen', 'Light' => '/shop?category=light'],
+            'sections' => [
+                self::scene('scene-home', [
+                    self::heading('Things that make a home', 'xl', 'h1'),
+                    self::text($name.' has vases, lamps and small things for every room, made to stay for years.', 'l'),
+                    self::buttons(['Shop now' => '/shop', 'See the lamps' => '/shop?category=light']),
+                ], ['color' => '$text']),
+                self::shelf('New in', ['count' => 8]),
+                self::section([
+                    self::card('lamp', 'Light', 'Lamps and candles for soft evenings.', [], self::button('See light', '/shop?category=light')),
+                    self::card('mug', 'Kitchen', 'Mugs and bowls you use every day.', [], self::button('See kitchen', '/shop?category=kitchen')),
+                    self::card('clock', 'Decor', 'The last thing a room was missing.', [], self::button('See decor', '/shop?category=decor')),
+                ], ['background' => '$surface']),
+                self::promises(),
+                self::section([[self::picture('bowl', '1-1')], [self::heading('Why we started'), self::text('Tell your story here: who chooses the things in your shop, and what makes them special.', 'l')]], ['background' => '$surface', 'vertical' => 'center', 'gap' => 'l']),
+            ],
+        ];
+    }
+
+    private static function beauty(string $name): array
+    {
+        return [
+            'theme' => self::theme('Rose', 'cormorant-garamond', 'jost', 'l', 'pill'),
+            'header' => ['overlay' => true, 'line' => false],
+            'links' => ['Shop' => '/shop', 'Skin' => '/shop?category=skin', 'Make-up' => '/shop?category=make-up', 'Perfume' => '/shop?category=perfume'],
+            'sections' => [
+                self::scene('scene-beauty', [
+                    self::heading('Good to your skin', 'xl', 'h1'),
+                    self::text('Serums, creams and perfume from '.$name.', in small bottles that last.', 'l'),
+                    self::button('Shop now', '/shop', 'l'),
+                ], ['color' => '$text']),
+                self::shelf('People come back for these', ['count' => 6, 'columns' => '3']),
+                self::section([
+                    self::feature('leaf', 'Gentle', 'Write here what is inside, and what is not.', ['align' => 'center']),
+                    self::feature('heart', 'Made with care', 'Tell people where and how your products are made.', ['align' => 'center']),
+                    self::feature('gift', 'Ready as a gift', 'Tell us in the note of your order, and we wrap it.', ['align' => 'center']),
+                ], ['background' => '$surface']),
+                self::section([[self::picture('jar', '1-1')], [
+                    self::heading('Your evening in three steps'),
+                    self::steps(['Clean' => 'Warm water and a little soap.', 'Serum' => 'Three drops, on skin that is still damp.', 'Cream' => 'A thin layer, then good night.']),
+                    self::button('See skin care', '/shop?category=skin'),
+                ]], ['vertical' => 'center', 'gap' => 'l']),
+                self::section([self::review(), self::review('Put a real sentence from another customer here.')], ['background' => '$surface', 'gap' => 'l']),
+                self::faq(['How long does delivery take?' => 'Write the usual time here.', 'Can I send something back?' => 'Explain your rules here.', 'Is it right for my skin?' => 'Say how people can ask you.']),
+            ],
+        ];
+    }
+
+    private static function gadgets(string $name): array
+    {
+        return [
+            'theme' => self::theme('Night', 'outfit', 'dm-sans', 'l', 'pill'),
+            'header' => ['overlay' => true, 'line' => false],
+            'links' => ['Shop' => '/shop', 'Sound' => '/shop?category=sound', 'Watches' => '/shop?category=watches', 'Phones' => '/shop?category=phones'],
+            'sections' => [
+                self::scene('scene-audio', [
+                    self::heading('Sound without the cable', 'xl', 'h1'),
+                    self::text('Headphones, speakers and watches, picked by '.$name.' and tested before they reach you.', 'l'),
+                    self::buttons(['Shop now' => '/shop', 'Only sound' => '/shop?category=sound']),
+                ]),
+                self::shelf('New in the shop', ['count' => 4]),
+                self::section([[self::picture('watch', '1-1')], [
+                    self::heading('Time in leather and gold'),
+                    self::text('A blue dial, a slim case and a strap that gets better every year.', 'l'),
+                    self::button('See watches', '/shop?category=watches'),
+                ]], ['background' => '$surface', 'vertical' => 'center', 'gap' => 'l']),
+                self::section([[
+                    self::heading('Keep the moment'),
+                    self::text('A camera that is small enough to be with you when it matters.', 'l'),
+                    self::button('See cameras', '/shop?category=photo'),
+                ], [self::picture('camera', '1-1')]], ['vertical' => 'center', 'gap' => 'l']),
+                self::promises(['background' => '$surface']),
+                self::faq(['Is there a warranty?' => 'Write how long, and what it covers.', 'How long does delivery take?' => 'Write the usual time here.', 'Can I send something back?' => 'Explain your rules here.']),
+            ],
+        ];
+    }
+
+    private static function fashion(string $name): array
+    {
+        return [
+            'theme' => self::theme('Ink', 'syne', 'inter', 'none', 'none'),
+            'header' => ['overlay' => true, 'line' => false],
+            'links' => ['Shop' => '/shop', 'Bags' => '/shop?category=bags', 'Accessories' => '/shop?category=accessories', 'Jewelry' => '/shop?category=jewelry'],
+            'sections' => [
+                self::scene('scene-fashion', [
+                    self::heading('Carry less, better', 'xl', 'h1'),
+                    self::text('Bags and accessories by '.$name.' that go with everything you own.', 'l'),
+                    self::button('Shop now', '/shop', 'l'),
+                ], ['color' => '$text']),
+                self::section([
+                    self::card('bag', 'Bags', 'For work, weekends and weddings.', [], self::button('See bags', '/shop?category=bags')),
+                    self::card('sunglasses', 'Accessories', 'Glasses, caps and watches.', [], self::button('See accessories', '/shop?category=accessories')),
+                    self::card('ring', 'Jewelry', 'One good piece is enough.', [], self::button('See jewelry', '/shop?category=jewelry')),
+                ]),
+                self::shelf('New this week', ['count' => 6, 'columns' => '3'], ['background' => '$surface']),
+                self::centered([self::heading('Made to be used'), self::text('Write here what your things are made of, who makes them and how people take care of them.', 'l')], ['space' => 'l']),
+                self::promises(['background' => '$surface']),
+            ],
+        ];
+    }
+
+    private static function bakery(string $name): array
+    {
+        return [
+            'theme' => self::theme('Berry', 'playfair-display', 'nunito', 'l', 'pill'),
+            'header' => ['overlay' => true, 'line' => false],
+            'links' => ['Shop' => '/shop', 'Cakes' => '/shop?category=cakes', 'How to order' => '#order', 'Contact' => '#contact'],
+            'sections' => [
+                self::scene('scene-bakery', [
+                    self::heading('Cake makes the day', 'xl', 'h1'),
+                    self::text('Order from '.$name.' today, and we bake it fresh for your table.', 'l'),
+                    self::buttons(['Order now' => '/shop', 'See the cakes' => '/shop?category=cakes']),
+                ], ['color' => '$text']),
+                self::shelf('Fresh from the oven', ['count' => 6, 'columns' => '3']),
+                self::section([[self::heading('How to order'), self::text('For large cakes, please order one day before.', 'l')], [
+                    self::steps(['Choose' => 'Put cakes and small things in your cart.', 'Tell us where' => 'Write your address and what should be on the cake.', 'Enjoy' => 'We bring it to you, or you pick it up.']),
+                ]], ['background' => '$surface', 'gap' => 'l', 'anchor' => 'order']),
+                self::section([self::review(), self::review('Put a real sentence from another customer here.')], ['gap' => 'l']),
+                self::contact('Come by', 'Write your opening hours and address here. The coffee is always warm.'),
+            ],
+        ];
+    }
+
+    // Businesses --------------------------------------------------------------------------------
 
     private static function business(string $name): array
     {

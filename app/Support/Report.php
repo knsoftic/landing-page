@@ -34,14 +34,15 @@ class Report
     public function totals(): array
     {
         $count = fn (bool $before) => $this->events($before)->toBase()->selectRaw(
-            "count(distinct visitor) as visitors, count(case when type = 'view' then 1 end) as views, count(case when type = 'click' then 1 end) as clicks",
+            "count(distinct visitor) as visitors, count(case when type = 'view' then 1 end) as views, count(case when type = 'click' then 1 end) as clicks, count(case when type = 'cart' then 1 end) as carts, count(case when type = 'order' then 1 end) as orders",
         )->first();
         $now = $count(false);
         // Older events are deleted, so the longest range has nothing to compare with.
         $before = $this->days * 2 <= SiteEvent::KEEP_DAYS ? $count(true) : null;
 
         $totals = [];
-        foreach (['visitors' => 'Visitors', 'views' => 'Page views', 'clicks' => 'Button clicks'] as $key => $label) {
+        $store = $this->site->store === null ? [] : ['carts' => 'Put in the cart', 'orders' => 'Orders'];
+        foreach (['visitors' => 'Visitors', 'views' => 'Page views', 'clicks' => 'Button clicks'] + $store as $key => $label) {
             $old = (int) ($before->$key ?? 0);
             $totals[$key] = ['label' => $label, 'value' => (int) $now->$key, 'change' => $old ? (int) round(($now->$key - $old) / $old * 100) : null];
         }

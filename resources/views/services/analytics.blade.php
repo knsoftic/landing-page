@@ -41,7 +41,7 @@
                 <div class="chart__scale" aria-hidden="true"><span>{{ number_format($top) }}</span><span>{{ number_format($top / 2) }}</span><span>0</span></div>
                 <div class="chart__plot">
                     @foreach ($daily as $row)
-                        <span class="chart__day" data-name="{{ $row['day']->format('l, j F') }}" data-visitors="{{ $row['visitors'] }}" data-views="{{ $row['views'] }}" data-clicks="{{ $row['clicks'] }}"><i style="height:{{ round($row['visitors'] / $top * 100, 2) }}%"></i></span>
+                        <span class="chart__day" data-name="{{ $row['day']->format('l, j F') }}" data-main="{{ $row['visitors'] }} {{ Str::plural('visitor', $row['visitors']) }}" data-rest="{{ $row['views'] }} {{ Str::plural('page view', $row['views']) }}, {{ $row['clicks'] }} {{ Str::plural('click', $row['clicks']) }}"><i style="height:{{ round($row['visitors'] / $top * 100, 2) }}%"></i></span>
                     @endforeach
                     <div class="chart__tip" role="status" hidden></div>
                 </div>

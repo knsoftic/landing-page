@@ -229,6 +229,7 @@ img[class*="ratio-"], .edit-empty { object-fit: cover; }
 .ask--trap { position: absolute; left: -9999px; }
 .btn[disabled] { opacity: 0.6; cursor: progress; }
 button.btn { cursor: pointer; font-family: inherit; }
+button.btn--line:not(:hover) { background: none; }
 
 /* Footer */
 .end { padding-block: 44px 28px; font-size: 0.95em; }

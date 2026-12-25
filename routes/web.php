@@ -15,6 +15,8 @@ use App\Http\Controllers\ShopController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SiteEventController;
 use App\Http\Controllers\SiteImageController;
+use App\Http\Controllers\Store;
+use App\Http\Middleware\NeedsStore;
 use Illuminate\Support\Facades\Route;
 
 // Everything on a subdomain goes to its website. No session or login exists there, so it must come first.
@@ -86,7 +88,7 @@ Route::middleware(['auth', 'verified', 'can:update,site'])->prefix('services/{si
     Route::get('/builder/template/{template}', [BuilderController::class, 'template'])->name('template');
     Route::post('/publish', [BuilderController::class, 'publish'])->name('publish');
     Route::delete('/changes', [BuilderController::class, 'discard'])->name('discard');
-    Route::get('/preview/{path?}', [BuilderController::class, 'preview'])->name('preview');
+    Route::get('/preview/{path?}', [BuilderController::class, 'preview'])->where('path', '.*')->name('preview');
 
     Route::post('/images', [SiteImageController::class, 'store'])->middleware('throttle:60,1')->name('images.store');
     Route::delete('/images/{image}', [SiteImageController::class, 'destroy'])->scopeBindings()->name('images.destroy');
@@ -94,6 +96,28 @@ Route::middleware(['auth', 'verified', 'can:update,site'])->prefix('services/{si
 
 Route::middleware(['auth', 'verified', 'can:update,site'])->prefix('services/{site}')->group(function () {
     Route::get('/analytics', AnalyticsController::class)->name('analytics');
+
+    Route::prefix('store')->name('store.')->scopeBindings()->group(function () {
+        Route::get('/', [Store\StoreController::class, 'show'])->name('show');
+        Route::post('/', [Store\StoreController::class, 'open'])->name('open');
+
+        Route::middleware(NeedsStore::class)->group(function () {
+            Route::get('/customers', [Store\StoreController::class, 'customers'])->name('customers');
+            Route::get('/settings', [Store\StoreController::class, 'settings'])->name('settings');
+            Route::put('/settings', [Store\StoreController::class, 'update'])->name('update');
+            Route::delete('/samples', [Store\StoreController::class, 'clear'])->name('clear');
+
+            Route::get('/orders', [Store\OrderController::class, 'index'])->name('orders.index');
+            Route::get('/orders/{order}', [Store\OrderController::class, 'show'])->name('orders.show');
+            Route::put('/orders/{order}', [Store\OrderController::class, 'update'])->name('orders.update');
+
+            Route::resource('products', Store\ProductController::class)->except('show');
+            Route::put('/categories/{category}', [Store\ProductController::class, 'renameCategory'])->name('categories.update');
+            Route::delete('/categories/{category}', [Store\ProductController::class, 'destroyCategory'])->name('categories.destroy');
+
+            Route::resource('discounts', Store\DiscountController::class)->only('index', 'store', 'update', 'destroy');
+        });
+    });
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {

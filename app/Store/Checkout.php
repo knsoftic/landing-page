@@ -29,17 +29,17 @@ class Checkout
             'note' => ['nullable', 'string', 'max:500'],
             'payment' => ['required', Rule::in(array_keys($site->payments()))],
         ], [
-            'required' => 'Please fill this in.',
-            'phone.regex' => 'This phone number does not look right.',
-            'email' => 'This email address does not look right.',
-            'payment.*' => 'Choose how you want to pay.',
-            'max' => 'This is too long.',
+            'required' => __('Please fill this in.'),
+            'phone.regex' => __('This phone number does not look right.'),
+            'email' => __('This email address does not look right.'),
+            'payment.*' => __('Choose how you want to pay.'),
+            'max' => __('This is too long.'),
         ]);
 
         $order = DB::transaction(function () use ($site, $request, $settings, $customer) {
             $cart = new Cart($site, $request->input('items'), $request->input('code'));
             if ($cart->lines->isEmpty() || $cart->changed || $cart->total !== $request->integer('total')) {
-                throw ValidationException::withMessages(['cart' => 'Something in your cart has changed. Please look at it again.']);
+                throw ValidationException::withMessages(['cart' => __('Something in your cart has changed. Please look at it again.')]);
             }
 
             $order = $site->orders()->create($customer + [
@@ -66,11 +66,11 @@ class Checkout
                 // Two people can want the last one at the same moment. The second one gets the message above.
                 if ($line['product']->stock !== null
                     && ! Product::whereKey($line['product']->id)->where('stock', '>=', $line['quantity'])->decrement('stock', $line['quantity'])) {
-                    throw ValidationException::withMessages(['cart' => 'Something in your cart has just been sold. Please look at it again.']);
+                    throw ValidationException::withMessages(['cart' => __('Something in your cart has just been sold. Please look at it again.')]);
                 }
             }
             if ($cart->code && ! Discount::whereKey($cart->code->id)->usable()->increment('used')) {
-                throw ValidationException::withMessages(['cart' => 'This code does not work any more. Please look at your cart again.']);
+                throw ValidationException::withMessages(['cart' => __('This code does not work any more. Please look at your cart again.')]);
             }
 
             return $order;

@@ -12,8 +12,8 @@ for (const chart of document.querySelectorAll('.chart')) {
         tip.hidden = !day;
         if (!day) return;
         day.classList.add('is-on');
-        const number = Object.assign(document.createElement('strong'), { textContent: `${day.dataset.visitors} ${day.dataset.visitors === '1' ? 'visitor' : 'visitors'}` });
-        const rest = Object.assign(document.createElement('span'), { textContent: `${day.dataset.views} page views, ${day.dataset.clicks} clicks` });
+        const number = Object.assign(document.createElement('strong'), { textContent: day.dataset.main });
+        const rest = Object.assign(document.createElement('span'), { textContent: day.dataset.rest });
         const name = Object.assign(document.createElement('span'), { textContent: day.dataset.name });
         tip.replaceChildren(number, rest, name);
         const middle = day.offsetLeft + day.offsetWidth / 2;

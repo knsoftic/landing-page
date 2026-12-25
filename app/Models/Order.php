@@ -45,6 +45,19 @@ class Order extends Model
         $query->where('status', '!=', 'cancelled');
     }
 
+    /** The phone number the way WhatsApp wants it, or null when the country is unknown. */
+    public function chatNumber(): ?string
+    {
+        $digits = preg_replace('/\D/', '', $this->phone);
+
+        return match (true) {
+            str_starts_with($this->phone, '+') => $digits,
+            str_starts_with($digits, '00') => substr($digits, 2),
+            str_starts_with($digits, '0') && $this->currency === 'PKR' => '92'.substr($digits, 1),
+            default => null,
+        };
+    }
+
     public function money(int $amount): string
     {
         return Money::format($amount, $this->currency);

@@ -19,7 +19,7 @@ class ServiceController extends Controller
     public function index(Request $request): View
     {
         return view('services.index', [
-            'sites' => $request->user()->sites()->latest('id')->get(),
+            'sites' => $request->user()->sites()->withCount(['orders as new_orders' => fn ($query) => $query->where('status', 'new')])->latest('id')->get(),
             'requests' => $request->user()->subdomainRequests()->whereNot('status', RequestStatus::Approved)->latest('id')->get(),
         ]);
     }

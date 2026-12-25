@@ -935,10 +935,10 @@
             const place = selected && locate(selected);
             return [
                 el('p', { className: 'hint', textContent: `${place?.column ? 'Press to add below the selected part' : 'Press to add'}${window.matchMedia('(pointer: coarse)').matches ? '.' : ', or drag it to its place on the page.'}` }),
-                el('div', { className: 'blocks' }, Object.entries(schema.blocks).filter(([type]) => type !== 'products').map(([type, block]) =>
+                el('div', { className: 'blocks' }, Object.entries(schema.blocks).map(([type, block]) =>
                     draggable(el('button', { type: 'button', onclick: () => insert(newBlock(type)) }, icon(block.icon, 24), el('span', { textContent: block.label })), 'block', () => newBlock(type)))),
                 el('h3', { id: 'ready-sections', textContent: 'Ready sections' }),
-                el('div', { className: 'ready' }, Object.entries(data.sections).filter(([key]) => key !== 'products').map(([key, preset]) =>
+                el('div', { className: 'ready' }, Object.entries(data.sections).map(([key, preset]) =>
                     draggable(el('button', { type: 'button', onclick: () => insert(newSection(key)) }, sketch(preset.section), el('span', { textContent: preset.label })), 'section', () => newSection(key)))),
             ];
         },
@@ -1038,7 +1038,7 @@
 
     function drawLinks() {
         const anchors = page().sections.filter((section) => section.anchor).map((section) => `#${section.anchor}`);
-        $('#link-list').replaceChildren(...doc.pages.map((item) => el('option', { value: `/${item.slug}`, textContent: item.title })), ...anchors.map((value) => el('option', { value })));
+        $('#link-list').replaceChildren(...doc.pages.map((item) => el('option', { value: `/${item.slug}`, textContent: item.title })), ...anchors.map((value) => el('option', { value })), ...data.shop.map(([value, textContent]) => el('option', { value, textContent })));
     }
 
     // Pages -------------------------------------------------------------------------------------

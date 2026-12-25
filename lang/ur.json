@@ -1,0 +1,19 @@
+{
+    "Shop": "دکان", "Cart": "ٹوکری", "Categories": "اقسام", "Everything": "سب کچھ", "Pages": "صفحات", "Back": "واپس", "More products": "مزید چیزیں",
+    "There is nothing here yet. Please come back soon.": "یہاں ابھی کچھ نہیں ہے۔ جلد دوبارہ آئیں۔",
+    "Sold out": "ختم ہو گیا", "Picture": "تصویر", "Quantity": "تعداد", "Only :count left": "صرف :count باقی", "Add to cart": "ٹوکری میں ڈالیں", "Buy now": "ابھی خریدیں",
+    "Please choose first:": "پہلے یہ چنیں:", "It is in your cart.": "یہ آپ کی ٹوکری میں ہے۔", "Go to the cart": "ٹوکری دیکھیں",
+    "Please switch on JavaScript to order.": "آرڈر کے لیے JavaScript آن کریں۔", "Ask on WhatsApp": "واٹس ایپ پر پوچھیں", "You may also like": "یہ بھی دیکھیں",
+    "That did not work. Please check your connection and try again.": "یہ نہیں ہو سکا۔ انٹرنیٹ دیکھ کر دوبارہ کوشش کریں۔", "You can order on the published website.": "آرڈر شائع شدہ ویب سائٹ پر ہوتا ہے۔",
+    "One moment…": "ایک لمحہ…", "Where should it go?": "کہاں بھیجیں؟", "Your name": "آپ کا نام", "Phone number": "فون نمبر", "Email": "ای میل", "Address": "پتہ", "City": "شہر", "Note for us": "ہمارے لیے پیغام", "optional": "ضروری نہیں",
+    "How do you want to pay?": "ادائیگی کیسے کریں گے؟", "Cash on delivery": "ڈیلیوری پر نقد", "Bank transfer": "بینک ٹرانسفر", "Place the order": "آرڈر کریں",
+    "This shop does not take orders at the moment.": "یہ دکان ابھی آرڈر نہیں لے رہی۔", "Your cart is empty.": "آپ کی ٹوکری خالی ہے۔", "Go to the shop": "دکان دیکھیں",
+    "We changed your cart, because not everything is there any more.": "ہم نے ٹوکری بدلی ہے، کیونکہ سب کچھ اب موجود نہیں۔", "Remove": "نکالیں", "Discount code": "رعایتی کوڈ", "Use it": "لگائیں",
+    "This code does not work.": "یہ کوڈ نہیں چلتا۔", "Your order is too small for this code.": "اس کوڈ کے لیے آرڈر چھوٹا ہے۔", "Delivery is free from :amount.": ":amount سے ڈیلیوری مفت ہے۔",
+    "Products": "چیزیں", "Discount": "رعایت", "Delivery": "ڈیلیوری", "Free": "مفت", "Total": "کل", "Thank you, :name": "شکریہ، :name", "Order": "آرڈر",
+    "We have your order and will contact you soon.": "آپ کا آرڈر مل گیا ہے۔ ہم جلد رابطہ کریں گے۔", "Your order is confirmed. We are getting it ready.": "آپ کا آرڈر پکا ہے۔ ہم تیار کر رہے ہیں۔", "Your order is on its way.": "آپ کا آرڈر راستے میں ہے۔", "Your order has arrived.": "آپ کا آرڈر پہنچ گیا ہے۔", "This order was cancelled.": "یہ آرڈر منسوخ ہو گیا۔",
+    "Please send :amount to this account": "براہِ کرم :amount اس اکاؤنٹ میں بھیجیں", "Write order #:number in the message of the payment.": "ادائیگی کے پیغام میں آرڈر نمبر :number لکھیں۔", "Payment": "ادائیگی", "paid": "ادا ہو گیا",
+    "Write to us on WhatsApp": "واٹس ایپ پر لکھیں", "Keep this page. It always shows how far your order is.": "یہ صفحہ سنبھال کر رکھیں۔ یہاں ہمیشہ آرڈر کا حال نظر آتا ہے۔",
+    "Please fill this in.": "یہ بھریں۔", "This phone number does not look right.": "یہ فون نمبر درست نہیں لگتا۔", "This email address does not look right.": "یہ ای میل درست نہیں لگتی۔", "Choose how you want to pay.": "ادائیگی کا طریقہ چنیں۔", "This is too long.": "یہ بہت لمبا ہے۔",
+    "Something in your cart has changed. Please look at it again.": "ٹوکری میں کچھ بدل گیا ہے۔ دوبارہ دیکھیں۔", "Something in your cart has just been sold. Please look at it again.": "ٹوکری کی ایک چیز ابھی بک گئی۔ دوبارہ دیکھیں۔", "This code does not work any more. Please look at your cart again.": "یہ کوڈ اب نہیں چلتا۔ ٹوکری دوبارہ دیکھیں۔"
+}
