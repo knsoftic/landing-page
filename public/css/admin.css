@@ -122,8 +122,8 @@ body.admin { --side: 248px; --side-ink: #b9b7dc; display: grid; grid-template-co
     .rows thead { display: none; }
     .rows tr { display: grid; gap: 7px; padding-block: 14px; border-bottom: 1px solid var(--line); }
     .rows tr:last-child { border-bottom: 0; }
-    .rows th, .rows td { display: block; padding: 0; border: 0; text-align: left; }
-    .rows td[data-label] { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 0 10px; }
+    .rows th, .rows td, .rows .number + .when { display: block; padding: 0; border: 0; text-align: left; }
+    .rows td[data-label], .rows .number + .when { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 0 10px; }
     .rows td[data-label]::before { content: attr(data-label); grid-row: 1 / span 9; color: var(--ink-soft); font-size: 0.875rem; }
     .rows td[data-label] > * { grid-column: 2; justify-self: start; }
     .rows td[data-label="What"] { display: block; order: -1; font-weight: 600; }
