@@ -49,6 +49,15 @@ return [
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
+        'server' => [
+            'transport' => 'server',
+            'host' => '127.0.0.1',
+            'port' => 25,
+            'dkim_key' => env('MAIL_DKIM_KEY', storage_path('app/private/dkim.pem')),
+            'dkim_domain' => env('MAIL_DKIM_DOMAIN', 'hiringpost.site'),
+            'dkim_selector' => env('MAIL_DKIM_SELECTOR', 'hp1'),
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],

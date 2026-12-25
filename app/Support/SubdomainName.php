@@ -9,9 +9,9 @@ use Illuminate\Support\Str;
 class SubdomainName
 {
     /** Lowercases the name and drops the root domain when someone types the full address. */
-    public static function normalize(?string $value): string
+    public static function normalize(mixed $value): string
     {
-        return (string) Str::of((string) $value)
+        return (string) Str::of(is_array($value) ? '' : (string) $value)
             ->trim()
             ->lower()
             ->chopEnd('.'.config('sites.root_domain'));
@@ -41,5 +41,25 @@ class SubdomainName
         }
 
         return null;
+    }
+
+    /**
+     * Free names that look like the one that cannot be used.
+     *
+     * @return list<string>
+     */
+    public static function suggestions(string $name): array
+    {
+        $base = trim(substr(Str::slug($name), 0, config('sites.max_length') - 7), '-');
+
+        if ($base === '') {
+            return [];
+        }
+
+        return collect([$base, "{$base}-online", "my-{$base}", "{$base}-shop", "{$base}-web"])
+            ->filter(fn (string $option) => $option !== $name && self::problem($option) === null)
+            ->take(3)
+            ->values()
+            ->all();
     }
 }

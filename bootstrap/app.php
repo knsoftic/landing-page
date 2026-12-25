@@ -14,6 +14,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['admin' => EnsureUserIsAdmin::class]);
         $middleware->redirectUsersTo('/dashboard');
+        // Links in emails use the host of the request, so only our own hosts are accepted.
+        $middleware->trustHosts();
+        // A changed password logs out every other device.
+        $middleware->authenticateSessions();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

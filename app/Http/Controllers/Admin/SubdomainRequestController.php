@@ -6,10 +6,13 @@ use App\Actions\ReviewSubdomainRequest;
 use App\Enums\RequestStatus;
 use App\Http\Controllers\Controller;
 use App\Models\SubdomainRequest;
+use App\Notifications\AddressReviewed;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+
+use function Illuminate\Support\defer;
 
 class SubdomainRequestController extends Controller
 {
@@ -46,6 +49,7 @@ class SubdomainRequestController extends Controller
     public function approve(Request $request, SubdomainRequest $subdomainRequest, ReviewSubdomainRequest $review): RedirectResponse
     {
         $site = $review->approve($subdomainRequest, $request->user());
+        defer(fn () => $subdomainRequest->user->notify(new AddressReviewed($subdomainRequest)));
 
         return back()->with('status', "Approved. {$site->address()} now belongs to {$subdomainRequest->user->name}.");
     }
@@ -55,6 +59,7 @@ class SubdomainRequestController extends Controller
         $data = $request->validate(['reason' => ['nullable', 'string', 'max:500']]);
 
         $review->reject($subdomainRequest, $request->user(), $data['reason'] ?? null);
+        defer(fn () => $subdomainRequest->user->notify(new AddressReviewed($subdomainRequest)));
 
         return back()->with('status', "Rejected the request for {$subdomainRequest->address()}.");
     }

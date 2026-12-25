@@ -53,6 +53,6 @@ class SitePageTest extends TestCase
 
     public function test_the_main_site_still_answers(): void
     {
-        $this->get('https://hiringpost.site/')->assertOk()->assertSee('Choose your address');
+        $this->get('https://hiringpost.site/')->assertOk()->assertSee('Which name do you want?');
     }
 }

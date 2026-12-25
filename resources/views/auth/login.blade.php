@@ -8,6 +8,7 @@
             <label class="checkbox"><input type="checkbox" name="remember" value="1" @checked(old('remember'))> Keep me logged in</label>
             <button class="button button--wide" type="submit">Log in</button>
         </form>
-        <p class="form-note">No account yet? <a href="{{ route('home') }}">Request an address</a> and you get one.</p>
+        <p class="form-note"><a href="{{ route('password.request') }}">Forgot your password?</a></p>
+        <p class="form-note">No account yet? <a href="{{ route('register') }}">Create one</a></p>
     </div>
 </x-layout>

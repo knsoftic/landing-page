@@ -1,11 +1,11 @@
-@props(['title' => null])
+@props(['title' => null, 'panel' => false])
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ? $title.' · HiringPost' : 'HiringPost: your own website address' }}</title>
-    <meta name="description" content="Request your own address on {{ config('sites.root_domain') }}. We review every request before it goes live.">
+    <meta name="description" content="Create an account, pick your own address on {{ config('sites.root_domain') }} and manage it from your panel.">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link rel="stylesheet" href="https://fonts.bunny.net/css?family=schibsted-grotesk:400,500,600,700&display=swap">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
@@ -19,31 +19,35 @@
             </a>
             <nav class="nav" aria-label="Main">
                 @auth
-                    @if (auth()->user()->is_admin)
-                        <a href="{{ route('admin.requests.index') }}" @if (request()->routeIs('admin.*')) aria-current="page" @endif>Requests</a>
-                    @endif
-                    <a href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>My addresses</a>
+                    @unless ($panel)
+                        <a href="{{ route('dashboard') }}">My panel</a>
+                    @endunless
                     <form method="post" action="{{ route('logout') }}">
                         @csrf
                         <button class="nav__button" type="submit">Log out</button>
                     </form>
                 @else
                     <a href="{{ route('login') }}" @if (request()->routeIs('login')) aria-current="page" @endif>Log in</a>
+                    <a class="nav__main" href="{{ route('register') }}">Create account</a>
                 @endauth
             </nav>
         </div>
     </header>
 
-    <main id="main" class="container" tabindex="-1">
-        @if (session('status'))
-            <p class="notice notice--success" role="status">{{ session('status') }}</p>
-        @endif
-        @error('review')
-            <p class="notice notice--error" role="alert">{{ $message }}</p>
-        @enderror
-
-        {{ $slot }}
-    </main>
+    @if ($panel)
+        <div class="container panel">
+            <x-panel-nav />
+            <main id="main" class="panel__main" tabindex="-1">
+                <x-notices />
+                {{ $slot }}
+            </main>
+        </div>
+    @else
+        <main id="main" class="container" tabindex="-1">
+            <x-notices />
+            {{ $slot }}
+        </main>
+    @endif
 
     <footer class="container site-footer">
         <p>&copy; {{ date('Y') }} HiringPost</p>

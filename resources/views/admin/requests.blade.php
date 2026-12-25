@@ -1,5 +1,5 @@
 @use('App\Enums\RequestStatus')
-<x-layout title="Requests">
+<x-layout title="Requests" panel>
     <div class="page-head">
         <h1>Address requests</h1>
         <form class="search" method="get" role="search">

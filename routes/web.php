@@ -1,10 +1,15 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DomainController;
+use App\Http\Controllers\EmailConfirmationController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\RegisterController;
+use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SiteController;
-use App\Http\Controllers\SubdomainRequestController;
 use Illuminate\Support\Facades\Route;
 
 // Everything on a subdomain goes to its website. No session or login exists there, so it must come first.
@@ -14,23 +19,48 @@ Route::domain('{subdomain}.'.config('sites.root_domain'))
     ->where(['subdomain' => '[^.]+', 'path' => '.*'])
     ->name('site');
 
-Route::get('/', [SubdomainRequestController::class, 'create'])->name('home');
-Route::post('/requests', [SubdomainRequestController::class, 'store'])->middleware('throttle:10,1')->name('requests.store');
+Route::view('/', 'home')->name('home');
 
 // Runs without a session: it can overlap with a form submit and would otherwise use up its error messages.
-Route::get('/availability', [SubdomainRequestController::class, 'availability'])
+Route::get('/availability', [DomainController::class, 'availability'])
     ->withoutMiddleware('web')
     ->middleware('throttle:60,1')
     ->name('availability');
 
 Route::middleware('guest')->group(function () {
+    Route::get('/register', [RegisterController::class, 'create'])->name('register');
+    Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:10,1');
+
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:login');
+
+    Route::get('/forgot-password', [PasswordResetController::class, 'create'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'store'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:10,1')->name('password.store');
 });
 
 Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+
+    // Open before the email is confirmed, so a mistyped email can be corrected.
+    Route::get('/account', [AccountController::class, 'edit'])->name('account.edit');
+    Route::middleware('throttle:10,1')->group(function () {
+        Route::put('/account/email', [AccountController::class, 'updateEmail'])->name('account.email');
+        Route::put('/account/password', [AccountController::class, 'updatePassword'])->name('account.password');
+    });
+
+    Route::get('/confirm-email', [EmailConfirmationController::class, 'show'])->name('verification.notice');
+    Route::post('/confirm-email', [EmailConfirmationController::class, 'send'])->middleware('throttle:3,1')->name('verification.send');
+    Route::get('/confirm-email/{id}/{hash}', [EmailConfirmationController::class, 'confirm'])->middleware('signed')->name('verification.verify');
+});
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
+    Route::get('/services/new', [ServiceController::class, 'create'])->name('services.create');
+    Route::post('/services', [ServiceController::class, 'store'])->middleware('throttle:10,1')->name('services.store');
+    Route::get('/domains', [DomainController::class, 'index'])->name('domains');
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {

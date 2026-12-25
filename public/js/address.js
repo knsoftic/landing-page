@@ -3,7 +3,7 @@ const bar = document.querySelector('[data-availability]');
 
 if (bar) {
     const input = bar.querySelector('input');
-    const status = document.getElementById('subdomain-status');
+    const status = document.getElementById(input.getAttribute('aria-describedby'));
     const hint = status.dataset.state ? '' : status.textContent;
     let timer;
     let latest = 0;
@@ -29,8 +29,8 @@ if (bar) {
             const result = await response.json();
             if (turn === latest) show(result.message, result.available ? 'free' : 'taken');
         } catch {
-            // The server checks the name again when the form is sent.
-            if (turn === latest) show('Could not check the name right now. You can still send the request.');
+            // The server checks the name again anyway.
+            if (turn === latest) show('Could not check the name right now. You can still continue.');
         }
     };
 

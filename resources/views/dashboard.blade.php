@@ -1,35 +1,35 @@
-<x-layout title="My addresses">
+<x-layout title="Dashboard" panel>
     <div class="page-head">
-        <h1>My addresses</h1>
-        @unless ($hasPending)
-            <a class="button" href="{{ route('home') }}">Request an address</a>
-        @endunless
+        <h1>Welcome, {{ $user->name }}</h1>
+        <a class="button" href="{{ route('services.create') }}">New service</a>
     </div>
 
-    @foreach ($sites as $site)
-        <section class="card site-card">
-            <h2 class="address">{{ $site->address() }}</h2>
-            <p>This address belongs to you since {{ $site->created_at->format('j F Y') }}. The page builder is not open yet. You will find it here when it is ready.</p>
-            <a class="button button--quiet" href="{{ $site->url() }}">Open {{ $site->address() }}</a>
-        </section>
-    @endforeach
+    <dl class="stats">
+        <div class="card"><dt>Active services</dt><dd>{{ $sites->count() }}</dd></div>
+        <div class="card"><dt>Waiting for review</dt><dd>{{ $pending->count() }}</dd></div>
+    </dl>
 
-    <h2>Requests</h2>
-    @if ($requests->isEmpty())
-        <p class="empty">You have not requested an address yet.</p>
+    <form class="window window--row" method="get" action="{{ route('domains') }}">
+        <x-address-bar name="name" label="Check a name">
+            <button class="button" type="submit">Check</button>
+        </x-address-bar>
+    </form>
+
+    <div class="page-head page-head--section">
+        <h2>My services</h2>
+        @if ($sites->isNotEmpty() || $pending->isNotEmpty())
+            <a href="{{ route('services.index') }}">See all</a>
+        @endif
+    </div>
+    @if ($sites->isEmpty() && $pending->isEmpty())
+        <p class="empty">You have no services yet. Check a name above to start your first website.</p>
     @else
         <ul class="request-list">
-            @foreach ($requests as $item)
-                <li class="card request">
-                    <div class="request__head">
-                        <h3 class="address">{{ $item->address() }}</h3>
-                        <x-status-badge :status="$item->status" />
-                    </div>
-                    <p class="request__meta">Sent {{ $item->created_at->diffForHumans() }}@if ($item->reviewed_at), answered {{ $item->reviewed_at->diffForHumans() }}@endif</p>
-                    @if ($item->rejection_reason)
-                        <p><strong>Reason:</strong> {{ $item->rejection_reason }}</p>
-                    @endif
-                </li>
+            @foreach ($pending as $item)
+                <x-service :address="$item->address()" state="pending" label="Waiting for review" :meta="'ordered '.$item->created_at->diffForHumans()" />
+            @endforeach
+            @foreach ($sites->take(3) as $site)
+                <x-service :address="$site->address()" state="approved" label="Active" :meta="'since '.$site->created_at->format('j F Y')" />
             @endforeach
         </ul>
     @endif

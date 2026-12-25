@@ -6,7 +6,9 @@ use App\Enums\RequestStatus;
 use App\Models\Site;
 use App\Models\SubdomainRequest;
 use App\Models\User;
+use App\Notifications\AddressReviewed;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class AdminReviewTest extends TestCase
@@ -34,6 +36,7 @@ class AdminReviewTest extends TestCase
 
     public function test_approving_gives_the_address_to_the_person_who_asked(): void
     {
+        Notification::fake();
         $admin = User::factory()->admin()->create();
         $request = SubdomainRequest::factory()->create(['subdomain' => 'my-shop']);
 
@@ -49,11 +52,14 @@ class AdminReviewTest extends TestCase
         $this->assertTrue($request->reviewer->is($admin));
         $this->assertTrue($request->site->is($site));
 
-        $this->actingAs($request->user)->get('/dashboard')->assertSee('This address belongs to you');
+        $this->actingAs($request->user)->get('/services')->assertSee('Active')->assertSee('https://my-shop.hiringpost.site');
+        Notification::assertSentTo($request->user, AddressReviewed::class,
+            fn ($notice) => $notice->toMail($request->user)->subject === 'my-shop.hiringpost.site is yours');
     }
 
     public function test_rejecting_shows_the_reason_and_frees_the_name(): void
     {
+        Notification::fake();
         $request = SubdomainRequest::factory()->create(['subdomain' => 'my-shop']);
 
         $this->actingAs(User::factory()->admin()->create())
@@ -64,8 +70,11 @@ class AdminReviewTest extends TestCase
         $this->assertSame(0, Site::count());
         $this->getJson('/availability?name=my-shop')->assertJson(['available' => true]);
 
-        $this->actingAs($request->user)->get('/dashboard')->assertSee('Please pick your own brand name.');
-        $this->post('/requests', ['subdomain' => 'my-shop', 'purpose' => 'Again'])->assertRedirect('/dashboard');
+        Notification::assertSentTo($request->user, AddressReviewed::class,
+            fn ($notice) => in_array('Reason: Please pick your own brand name.', $notice->toMail($request->user)->introLines));
+
+        $this->actingAs($request->user)->get('/services')->assertSee('Please pick your own brand name.');
+        $this->post('/services', ['subdomain' => 'my-shop', 'purpose' => 'Again'])->assertRedirect('/services');
     }
 
     public function test_a_request_is_reviewed_only_once(): void

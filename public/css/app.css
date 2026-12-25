@@ -44,6 +44,8 @@ main:focus { outline: none; }
 .container { width: 100%; max-width: 1080px; margin-inline: auto; padding-inline: 20px; }
 main.container { flex: 1; padding-block: 32px 56px; }
 .narrow { max-width: 420px; margin-inline: auto; display: grid; gap: 20px; }
+.narrow--form { max-width: 560px; }
+.stack { display: grid; grid-template-columns: minmax(0, 560px); gap: 20px; }
 
 .visually-hidden {
     position: absolute; width: 1px; height: 1px; overflow: hidden;
@@ -65,6 +67,8 @@ main.container { flex: 1; padding-block: 32px 56px; }
 }
 .nav a:hover, .nav__button:hover { background: var(--page); }
 .nav a[aria-current] { color: var(--accent); background: var(--accent-tint); }
+.nav .nav__main { background: var(--accent); color: #fff; }
+.nav .nav__main:hover { background: var(--accent-dark); }
 .site-footer { padding-block: 20px; color: var(--ink-soft); font-size: 0.875rem; }
 
 /* Home */
@@ -129,8 +133,6 @@ main.container { flex: 1; padding-block: 32px 56px; }
 form.card { gap: 18px; justify-items: stretch; }
 .address { overflow-wrap: anywhere; }
 .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
-.site-card { margin-bottom: 16px; border-color: #a9dcc5; background: #f3fbf7; }
-.site-card + h2 { margin-top: 32px; }
 .request-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 14px; }
 .request { justify-items: stretch; gap: 10px; }
 .request__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
@@ -153,6 +155,28 @@ form.card { gap: 18px; justify-items: stretch; }
 .notice--success { background: var(--good-tint); color: var(--good); }
 .notice--error { background: var(--bad-tint); color: var(--bad); }
 
+/* Panel: links on the left, or behind a menu button on phones */
+.panel { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 20px; padding-block: 20px 56px; }
+.panel-nav__groups { display: grid; gap: 14px; }
+.panel-nav__group { display: grid; gap: 2px; }
+.panel-nav__heading { padding: 0 12px 2px; font-size: 0.8125rem; font-weight: 600; color: var(--ink-soft); }
+.panel-nav a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: var(--radius); color: var(--ink); font-weight: 500; text-decoration: none; }
+.panel-nav a:hover { background: var(--accent-tint); }
+.panel-nav a[aria-current] { background: var(--accent); color: #fff; }
+.panel-nav__toggle { display: none; }
+.icon { flex: none; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 20px; }
+.stats .card { gap: 4px; }
+.stats dt { color: var(--ink-soft); }
+.stats dd { margin: 0; font-size: 2rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.service { justify-items: stretch; gap: 10px; }
+.service .button, .panel form.card > .button, .panel .window__body > .button { justify-self: start; }
+.result { margin-top: 20px; }
+.result .request__head { width: 100%; }
+li.request__head { align-items: center; }
+.page-head--section { margin: 32px 0 0; }
+.panel .lead { margin-bottom: 20px; }
+
 /* Admin */
 .search { display: flex; gap: 8px; flex: 0 1 380px; }
 .search input { min-width: 0; min-height: 46px; }
@@ -168,13 +192,23 @@ form.card { gap: 18px; justify-items: stretch; }
 .site-page main { display: grid; align-content: center; gap: 16px; }
 .site-page h1 { font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3rem); }
 
+@media (max-width: 899px) {
+    .panel-nav--ready .panel-nav__toggle { display: flex; width: 100%; }
+    .panel-nav--ready:not(.panel-nav--open) .panel-nav__groups { display: none; }
+    .panel-nav--open .panel-nav__groups { margin-top: 12px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-large); }
+}
+
 @media (min-width: 640px) {
+    .window--row .window__bar { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
+    .window--row label, .window--row .address-status { grid-column: 1 / -1; }
+    .window--row .button { grid-area: 2 / 2; min-height: 56px; }
     .field-row { grid-template-columns: 1fr 1fr; }
     .window__bar, .window__body, .card { padding: 24px; }
 }
 
 @media (min-width: 900px) {
     main.container { padding-block: 56px 80px; }
+    .panel { grid-template-columns: 220px minmax(0, 1fr); gap: 40px; padding-block: 40px 80px; }
     .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; }
     .hero__text { padding-top: 20px; }
 }
