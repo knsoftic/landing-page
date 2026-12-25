@@ -37,4 +37,4 @@ A `*` DNS record points every subdomain at the server, and `server/` holds the r
 
 ## Email
 
-Emails go out through the server's own Postfix from `no-reply@hiringpost.site`, with a DKIM signature made by the app (the `server` mailer in `config/mail.php`). `server/setup_mail.sh` makes the key, adds the DNS records and updates `.env`. On your own computer emails are written to `storage/logs/laravel.log`.
+Emails go out through the server's own Postfix from `no-reply@hiringpost.site`, with a DKIM signature made by the app (the `server` mailer in `config/mail.php`). `server/setup_mail.sh` makes the key, adds the DNS records and updates `.env`. An admin can switch to another SMTP account under `/admin/email`; its password is stored encrypted. On your own computer emails are written to `storage/logs/laravel.log`.

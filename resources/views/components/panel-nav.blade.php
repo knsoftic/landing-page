@@ -6,7 +6,11 @@
         'Settings' => ['account.edit' => ['Account', 'account']],
     ];
     if (auth()->user()->is_admin) {
-        $groups['Admin'] = ['admin.requests.index' => ['Requests', 'requests']];
+        $groups['Admin'] = [
+            'admin.requests.index' => ['Requests', 'requests'],
+            'admin.users.index' => ['Users', 'users'],
+            'admin.email.edit' => ['Email settings', 'email'],
+        ];
     }
 @endphp
 <nav class="panel-nav" aria-label="Panel">

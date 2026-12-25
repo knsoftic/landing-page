@@ -68,4 +68,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/requests', [Admin\SubdomainRequestController::class, 'index'])->name('requests.index');
     Route::post('/requests/{subdomainRequest}/approve', [Admin\SubdomainRequestController::class, 'approve'])->name('requests.approve');
     Route::post('/requests/{subdomainRequest}/reject', [Admin\SubdomainRequestController::class, 'reject'])->name('requests.reject');
+    Route::get('/users', [Admin\UserController::class, 'index'])->name('users.index');
+    Route::post('/users/{user}/confirm', [Admin\UserController::class, 'confirm'])->name('users.confirm');
+    Route::get('/email', [Admin\EmailSettingsController::class, 'edit'])->name('email.edit');
+    Route::put('/email', [Admin\EmailSettingsController::class, 'update'])->middleware('throttle:10,1')->name('email.update');
+    Route::delete('/email', [Admin\EmailSettingsController::class, 'destroy'])->name('email.destroy');
 });

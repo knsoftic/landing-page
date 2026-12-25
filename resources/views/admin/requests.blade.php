@@ -73,12 +73,6 @@
             @endforeach
         </ul>
 
-        @if ($requests->hasPages())
-            <nav class="pager" aria-label="Pages">
-                @if ($requests->previousPageUrl())<a class="button button--quiet" href="{{ $requests->previousPageUrl() }}">Previous</a>@endif
-                <span>Page {{ $requests->currentPage() }} of {{ $requests->lastPage() }}</span>
-                @if ($requests->nextPageUrl())<a class="button button--quiet" href="{{ $requests->nextPageUrl() }}">Next</a>@endif
-            </nav>
-        @endif
+        <x-pager :items="$requests" />
     @endif
 </x-layout>

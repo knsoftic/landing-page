@@ -181,6 +181,7 @@ class AccountTest extends TestCase
         file_put_contents($file, $key);
         config(['mail.mailers.server.dkim_key' => $file]);
 
+        config(['mail.from.address' => 'no-reply@hiringpost.site']);
         $transport = Mail::mailer('server')->getSymfonyTransport();
         $this->assertInstanceOf(EsmtpTransport::class, $transport);
 
