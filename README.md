@@ -2,7 +2,9 @@
 
 A Laravel 12 app for [hiringpost.site](https://hiringpost.site).
 
-Planned: visitors request a subdomain, an admin approves it, and the owner then builds and publishes a site there with the page builder. Only the base Laravel project exists so far.
+Visitors request a subdomain on the home page and get an account with it. An admin approves or rejects the request under `/admin/requests`, and an approved subdomain belongs to the person who asked. The page builder for those subdomains comes next.
+
+Name rules and the list of reserved names are in `config/sites.php`.
 
 ## Run locally
 
@@ -17,7 +19,11 @@ php artisan migrate
 php artisan serve
 ```
 
-Run the tests with `php artisan test`.
+`php artisan db:seed` adds demo accounts for local use (`admin@example.com`, password `password`). Run the tests with `php artisan test`.
+
+## Admins
+
+Run `php artisan admin:create` and answer the questions. It creates an admin, or makes an existing account one.
 
 ## Deploy
 

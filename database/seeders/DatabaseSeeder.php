@@ -2,24 +2,33 @@
 
 namespace Database\Seeders;
 
+use App\Models\SubdomainRequest;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
+    /** Demo data for a developer's own computer. Every account uses the password "password". */
     public function run(): void
     {
-        // User::factory(10)->create();
+        if (! app()->environment('local', 'testing')) {
+            $this->command?->error('The demo accounts have a public password, so they are only for local use.');
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            return;
+        }
+
+        User::factory()->admin()->create(['name' => 'Local Admin', 'email' => 'admin@example.com']);
+
+        $ayesha = User::factory()->create(['name' => 'Ayesha Khan', 'email' => 'ayesha@example.com', 'phone' => '+92 300 0000000']);
+        SubdomainRequest::factory()->for($ayesha)->create([
+            'subdomain' => 'khan-bakery',
+            'purpose' => 'A page for my home bakery with the menu, prices and a WhatsApp button for orders.',
+        ]);
+
+        $bilal = User::factory()->create(['name' => 'Bilal Ahmed', 'email' => 'bilal@example.com']);
+        SubdomainRequest::factory()->for($bilal)->create([
+            'subdomain' => 'bilal-tutor',
+            'purpose' => 'Maths tuition for classes 8 to 10. I want to show my timings and fees.',
         ]);
     }
 }
