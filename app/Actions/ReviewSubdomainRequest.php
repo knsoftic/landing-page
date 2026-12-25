@@ -6,6 +6,7 @@ use App\Enums\RequestStatus;
 use App\Models\Site;
 use App\Models\SubdomainRequest;
 use App\Models\User;
+use App\Support\NamePrice;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -29,6 +30,7 @@ class ReviewSubdomainRequest
             ]);
 
             $request->site()->associate($site)->save();
+            $this->closePayment($request, $admin, 'accepted');
 
             return $site;
         });
@@ -36,13 +38,42 @@ class ReviewSubdomainRequest
 
     public function reject(SubdomainRequest $request, User $admin, ?string $reason): void
     {
-        $this->close($request, $admin, RequestStatus::Rejected, $reason);
+        DB::transaction(function () use ($request, $admin, $reason) {
+            $this->close($request, $admin, RequestStatus::Rejected, $reason);
+            $this->closePayment($request, $admin, 'refused', $reason);
+        });
     }
 
-    /** Only a pending request can be closed, so two admins cannot review the same one twice. */
+    /** The money is not there: the order stays, and the customer can send the payment details again. */
+    public function askAgain(SubdomainRequest $request, User $admin, ?string $note): void
+    {
+        DB::transaction(function () use ($request, $admin, $note) {
+            $back = SubdomainRequest::pending()->whereKey($request->getKey())->where('price', '>', 0)->update([
+                'status' => RequestStatus::Unpaid,
+                'pay_until' => now()->addDays(NamePrice::HOLD_DAYS),
+            ]);
+            if (! $back) {
+                throw ValidationException::withMessages(['review' => "The request for {$request->address()} was already reviewed."]);
+            }
+            $this->closePayment($request, $admin, 'refused', $note);
+            $request->refresh();
+        });
+    }
+
+    private function closePayment(SubdomainRequest $request, User $admin, string $status, ?string $note = null): void
+    {
+        $request->payments()->where('status', 'waiting')->update([
+            'status' => $status,
+            'note' => $note,
+            'reviewed_by' => $admin->getKey(),
+            'reviewed_at' => now(),
+        ]);
+    }
+
+    /** Only an open request can be closed, so two admins cannot review the same one twice. */
     private function close(SubdomainRequest $request, User $admin, RequestStatus $status, ?string $reason = null): void
     {
-        $closed = SubdomainRequest::pending()->whereKey($request->getKey())->update([
+        $closed = SubdomainRequest::whereIn('status', [RequestStatus::Pending, RequestStatus::Unpaid])->whereKey($request->getKey())->update([
             'status' => $status,
             'rejection_reason' => $reason,
             'reviewed_by' => $admin->getKey(),

@@ -30,6 +30,18 @@ class Picture
         return ['width' => imagesx($large), 'height' => imagesy($large)];
     }
 
+    /** The picture as WebP, or null when the file is not a readable picture. */
+    public static function convert(string $file): ?string
+    {
+        $image = @imagecreatefromstring(file_get_contents($file));
+        if (! $image) {
+            return null;
+        }
+        imagepalettetotruecolor($image);
+
+        return self::webp(self::fit($image, self::LARGE));
+    }
+
     private static function fit(GdImage $image, int $max): GdImage
     {
         $width = imagesx($image);

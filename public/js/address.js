@@ -41,6 +41,7 @@ if (bar) {
         timer = setTimeout(check, 350);
     });
     input.form.addEventListener('submit', () => clearTimeout(timer));
+    if (input.value && !status.dataset.state) check();
 }
 
 // After a refused form, go to the first field that needs fixing.

@@ -9,6 +9,7 @@
         $groups['Admin'] = [
             'admin.requests.index' => ['Requests', 'requests'],
             'admin.users.index' => ['Users', 'users'],
+            'admin.prices.edit' => ['Prices and payment', 'prices'],
             'admin.email.edit' => ['Email settings', 'email'],
         ];
     }

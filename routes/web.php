@@ -8,6 +8,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DomainController;
 use App\Http\Controllers\EmailConfirmationController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\OrderPaymentController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\ServiceController;
@@ -78,6 +79,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/services/new', [ServiceController::class, 'create'])->name('services.create');
     Route::post('/services', [ServiceController::class, 'store'])->middleware('throttle:10,1')->block()->name('services.store');
     Route::get('/domains', [DomainController::class, 'index'])->name('domains');
+    Route::get('/orders/{order}', [OrderPaymentController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order}', [OrderPaymentController::class, 'store'])->middleware('throttle:10,1')->name('orders.pay');
+    Route::delete('/orders/{order}', [OrderPaymentController::class, 'destroy'])->name('orders.cancel');
 });
 
 Route::middleware(['auth', 'verified', 'can:update,site'])->prefix('services/{site}')->name('builder.')->group(function () {
@@ -125,6 +129,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/requests', [Admin\SubdomainRequestController::class, 'index'])->name('requests.index');
     Route::post('/requests/{subdomainRequest}/approve', [Admin\SubdomainRequestController::class, 'approve'])->name('requests.approve');
     Route::post('/requests/{subdomainRequest}/reject', [Admin\SubdomainRequestController::class, 'reject'])->name('requests.reject');
+    Route::post('/requests/{subdomainRequest}/ask-again', [Admin\SubdomainRequestController::class, 'askAgain'])->name('requests.ask');
+    Route::get('/payments/{payment}/receipt', [Admin\SubdomainRequestController::class, 'receipt'])->name('payments.receipt');
+    Route::get('/prices', [Admin\PriceController::class, 'edit'])->name('prices.edit');
+    Route::put('/prices', [Admin\PriceController::class, 'update'])->name('prices.update');
     Route::get('/users', [Admin\UserController::class, 'index'])->name('users.index');
     Route::post('/users/{user}/confirm', [Admin\UserController::class, 'confirm'])->name('users.confirm');
     Route::get('/email', [Admin\EmailSettingsController::class, 'edit'])->name('email.edit');

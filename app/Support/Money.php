@@ -22,6 +22,7 @@ class Money
         'delivery.regex' => 'Write only the number, for example 200.',
         'free_from.regex' => 'Write only the number, for example 5000.',
         'minimum.regex' => 'Write only the number, for example 1000.',
+        'steps.*.regex' => 'Write only the number, for example 1500.',
         'value.regex' => 'Write only the number, for example 500.',
     ];
 

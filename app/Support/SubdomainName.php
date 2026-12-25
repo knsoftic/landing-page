@@ -36,7 +36,7 @@ class SubdomainName
         }
 
         if (Site::where('subdomain', $name)->exists()
-            || SubdomainRequest::pending()->where('subdomain', $name)->exists()) {
+            || SubdomainRequest::open()->where('subdomain', $name)->exists()) {
             return 'This name is already taken. Try another one.';
         }
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\NamePrice;
 use App\Support\SubdomainName;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,6 +18,7 @@ class DomainController extends Controller
         return view('domains', [
             'name' => $name,
             'problem' => $problem,
+            'prices' => NamePrice::settings(),
             'suggestions' => $problem ? SubdomainName::suggestions($name) : [],
         ]);
     }
@@ -26,9 +28,16 @@ class DomainController extends Controller
         $name = SubdomainName::normalize($request->query('name'));
         $problem = SubdomainName::problem($name);
 
+        $price = $problem === null ? NamePrice::text($name) : null;
+        $address = $name.'.'.config('sites.root_domain');
+
         return response()->json([
             'available' => $problem === null,
-            'message' => $problem ?? $name.'.'.config('sites.root_domain').' is free.',
+            'message' => $problem ?? match ($price) {
+                null => "{$address} is free.",
+                'No cost' => "{$address} is available at no cost.",
+                default => "{$address} is available for {$price}.",
+            },
         ]);
     }
 }

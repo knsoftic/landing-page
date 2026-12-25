@@ -6,7 +6,7 @@
 
     <dl class="stats">
         <div class="card"><dt>Active services</dt><dd>{{ $sites->count() }}</dd></div>
-        <div class="card"><dt>Waiting for review</dt><dd>{{ $pending->count() }}</dd></div>
+        <div class="card"><dt>Open orders</dt><dd>{{ $pending->count() }}</dd></div>
     </dl>
 
     <form class="window window--row" method="get" action="{{ route('domains') }}">
@@ -26,7 +26,9 @@
     @else
         <ul class="request-list">
             @foreach ($pending as $item)
-                <x-service :address="$item->address()" state="pending" label="Waiting for review" :meta="'ordered '.$item->created_at->diffForHumans()" />
+                <x-service :address="$item->address()" :state="$item->status->value" :label="$item->status->label()" :meta="'ordered '.$item->created_at->diffForHumans()">
+                    @if ($item->status === App\Enums\RequestStatus::Unpaid)<div class="button-row"><a class="button" href="{{ route('orders.show', $item) }}">Pay {{ $item->priceText() }}</a></div>@endif
+                </x-service>
             @endforeach
             @foreach ($sites->take(3) as $site)
                 <x-service :address="$site->address()" state="approved" label="Active" :meta="'since '.$site->created_at->format('j F Y')" />

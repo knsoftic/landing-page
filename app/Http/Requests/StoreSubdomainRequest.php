@@ -34,8 +34,8 @@ class StoreSubdomainRequest extends FormRequest
     {
         return [
             function (Validator $validator) {
-                if ($this->user()->subdomainRequests()->pending()->exists()) {
-                    $validator->errors()->add('subdomain', 'You already have a request waiting for review.');
+                if ($this->user()->subdomainRequests()->open()->exists()) {
+                    $validator->errors()->add('subdomain', 'You already have an open order. Finish that one first.');
                 }
             },
         ];

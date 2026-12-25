@@ -32,8 +32,12 @@
             @foreach ($requests as $item)
                 <x-service :address="$item->address()" :state="$item->status->value" :label="$item->status->label()"
                     :meta="'ordered '.$item->created_at->diffForHumans().($item->reviewed_at ? ', answered '.$item->reviewed_at->diffForHumans() : '')">
-                    @if ($item->status === RequestStatus::Pending)
-                        <p>We check every order by hand and email you the answer.</p>
+                    @if ($item->status === RequestStatus::Unpaid)
+                        @if ($item->payment?->status === 'refused')<p><strong>We could not find your payment.</strong> {{ $item->payment->note }}</p>@endif
+                        <p>We keep this name for you until {{ $item->pay_until->timezone(config('sites.time_zone'))->format('j F, H:i') }}.</p>
+                        <div class="button-row"><a class="button" href="{{ route('orders.show', $item) }}">Pay {{ $item->priceText() }}</a></div>
+                    @elseif ($item->status === RequestStatus::Pending)
+                        <p>{{ $item->price ? 'We are checking your payment of '.$item->priceText().' and email you the answer.' : 'We check every order by hand and email you the answer.' }}</p>
                     @elseif ($item->rejection_reason)
                         <p><strong>Reason:</strong> {{ $item->rejection_reason }}</p>
                     @endif

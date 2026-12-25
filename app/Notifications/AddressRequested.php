@@ -22,6 +22,7 @@ class AddressRequested extends Notification
             ->subject("New request: {$this->request->address()}")
             ->greeting('New address request')
             ->line("Someone asked for {$this->request->address()}.")
+            ->lineIf((bool) $this->request->price, "They say they paid {$this->request->priceText()} by {$this->request->payment?->method}. Check your account before you approve.")
             ->line('The admin panel shows who asked and what the website is for.')
             ->action('Review the request', route('admin.requests.index'));
     }
