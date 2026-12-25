@@ -826,6 +826,15 @@
                 return wrap(label(), input, error);
             }
 
+            case 'moment': {
+                // Kept in UTC, shown in the time of the person.
+                const local = value ? new Date(new Date(value).getTime() - new Date(value).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
+                return wrap(label(), el('input', { id, type: 'datetime-local', value: local, onchange: (event) => set(event.target.value ? `${new Date(event.target.value).toISOString().slice(0, 16)}Z` : '') }));
+            }
+
+            case 'category':
+                return wrap(label(), el('select', { id, onchange: (event) => set(event.target.value) }, Object.entries({ '': 'All products', ...data.categories }).map(([name, text]) => el('option', { value: name, textContent: text, selected: name === value }))));
+
             case 'toggle':
                 return wrap(el('label', { className: 'switch' }, el('input', { id, type: 'checkbox', checked: value, onchange: (event) => set(event.target.checked) }), el('span', { textContent: field.label })));
 
@@ -926,10 +935,10 @@
             const place = selected && locate(selected);
             return [
                 el('p', { className: 'hint', textContent: `${place?.column ? 'Press to add below the selected part' : 'Press to add'}${window.matchMedia('(pointer: coarse)').matches ? '.' : ', or drag it to its place on the page.'}` }),
-                el('div', { className: 'blocks' }, Object.entries(schema.blocks).map(([type, block]) =>
+                el('div', { className: 'blocks' }, Object.entries(schema.blocks).filter(([type]) => type !== 'products').map(([type, block]) =>
                     draggable(el('button', { type: 'button', onclick: () => insert(newBlock(type)) }, icon(block.icon, 24), el('span', { textContent: block.label })), 'block', () => newBlock(type)))),
                 el('h3', { id: 'ready-sections', textContent: 'Ready sections' }),
-                el('div', { className: 'ready' }, Object.entries(data.sections).map(([key, preset]) =>
+                el('div', { className: 'ready' }, Object.entries(data.sections).filter(([key]) => key !== 'products').map(([key, preset]) =>
                     draggable(el('button', { type: 'button', onclick: () => insert(newSection(key)) }, sketch(preset.section), el('span', { textContent: preset.label })), 'section', () => newSection(key)))),
             ];
         },
@@ -1188,6 +1197,16 @@
             const box = $('#pictures');
             let chosen = [];
             const finish = (list) => { resolve(list); box.close(); };
+            const shelf = (list) => el('div', { className: 'pictures' }, list.map((image) => el('button', {
+                type: 'button', title: image.label, 'aria-label': image.label, 'aria-pressed': String(chosen.includes(image.url)),
+                onclick: () => {
+                    if (!many) return finish([image.url]);
+                    chosen = chosen.includes(image.url) ? chosen.filter((url) => url !== image.url) : [...chosen, image.url];
+                    const scroll = $('.shelf', box).scrollTop;
+                    draw();
+                    $('.shelf', box).scrollTop = scroll;
+                },
+            }, el('img', { src: image.small, alt: '', loading: 'lazy' }))));
             const draw = () => {
                 const use = el('button', { type: 'button', className: 'main', textContent: chosen.length > 1 ? `Use ${chosen.length} pictures` : 'Use picture', disabled: !chosen.length, onclick: () => finish(chosen) });
                 box.replaceChildren(
@@ -1197,14 +1216,9 @@
                         chosen = [...chosen, ...added];
                         draw();
                     }),
-                    el('div', { className: 'pictures' }, images.map((image) => el('button', {
-                        type: 'button', 'aria-label': `Picture ${image.id}`, 'aria-pressed': String(chosen.includes(image.url)),
-                        onclick: () => {
-                            if (!many) return finish([image.url]);
-                            chosen = chosen.includes(image.url) ? chosen.filter((url) => url !== image.url) : [...chosen, image.url];
-                            draw();
-                        },
-                    }, el('img', { src: image.small, alt: '', loading: 'lazy' })))),
+                    el('div', { className: 'shelf' },
+                        images.length ? el('h3', { textContent: 'Your pictures' }) : null, images.length ? shelf(images.map((image) => ({ ...image, label: `Picture ${image.id}` }))) : null,
+                        el('h3', { textContent: 'Ready pictures, free to use' }), shelf(Object.entries(data.stock).map(([url, label]) => ({ url, small: small(url), label })))),
                     many ? el('div', { className: 'row' }, use) : '');
             };
             draw();

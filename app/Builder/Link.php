@@ -13,7 +13,7 @@ class Link
             return '';
         }
 
-        if (preg_match('~\A(#[\w-]+|/(?!/)[\w\-/]*(#[\w-]+)?)\z~', $value)) {
+        if (preg_match('~\A(#[\w-]+|/(?!/)[\w\-/]*(\?[\w\-=&]+)?(#[\w-]+)?)\z~', $value)) {
             return $value;
         }
 

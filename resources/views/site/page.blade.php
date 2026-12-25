@@ -8,16 +8,17 @@
     @if ($noindex ?? false)<meta name="robots" content="noindex">@endif
     <meta property="og:title" content="{{ $r->title() }}">
     @if ($r->description())<meta property="og:description" content="{{ $r->description() }}">@endif
-    @if ($r->doc['settings']['share'])<meta property="og:image" content="{{ ($origin ?? '').$r->doc['settings']['share'] }}">@endif
+    @if ($picture = $r->picture ?: $r->doc['settings']['share'])<meta property="og:image" content="{{ ($origin ?? '').$picture }}">@endif
     @if ($r->doc['settings']['icon'])<link rel="icon" href="{{ App\Models\SiteImage::small($r->doc['settings']['icon']) }}">@endif
     <meta name="theme-color" content="{{ $r->doc['theme']['accent'] }}">
     <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
     <link rel="stylesheet" href="{{ $r->fontsUrl() }}" data-fonts>
     <link rel="stylesheet" href="/css/site.css?v={{ filemtime(public_path('css/site.css')) }}">
     @unless ($r->editing)<script src="/js/site.js?v={{ filemtime(public_path('js/site.js')) }}" defer></script>@endunless
+    @if ($r->shop && ! $r->editing)<script src="/js/shop.js?v={{ filemtime(public_path('js/shop.js')) }}" defer></script>@endif
     @if ($r->editing)<link rel="stylesheet" href="/css/builder-canvas.css?v={{ filemtime(public_path('css/builder-canvas.css')) }}">@endif
 </head>
-<body>
+<body @if ($r->shop) data-shop="{{ $r->siteId() }}" @endif @if ($live ?? false) data-events="/_events" @endif>
     <div id="website">@include('site.content')</div>
 </body>
 </html>

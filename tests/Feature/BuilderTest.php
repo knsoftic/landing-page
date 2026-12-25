@@ -9,6 +9,8 @@ use App\Builder\Presets;
 use App\Builder\Renderer;
 use App\Builder\RichText;
 use App\Builder\Schema;
+use App\Builder\Stock;
+use App\Builder\Templates;
 use App\Models\Site;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -219,10 +221,27 @@ class BuilderTest extends TestCase
 
     public function test_every_template_and_block_can_be_shown(): void
     {
-        foreach (array_keys(Presets::templates()) as $key) {
+        foreach (Templates::all() as $key => $template) {
             $this->actingAs($this->owner)->get("/services/{$this->site->id}/builder/template/{$key}")->assertOk()->assertSee('My Shop');
-            $document = Document::clean(Presets::template($key, 'My Shop'), 1);
+            $built = Templates::build($key, 'My Shop');
+            $document = Document::clean($built, 1);
             $this->assertSame($document, Document::clean($document, 1), 'Cleaning twice must change nothing.');
+            $this->assertArrayHasKey($template['group'], Templates::GROUPS);
+            $this->assertFileExists(public_path("img/designs/{$key}.webp"));
+
+            // Nothing a template asks for may be lost: pictures, fonts, sections, links to a section.
+            $wanted = json_encode($built, JSON_UNESCAPED_SLASHES);
+            $kept = json_encode($document, JSON_UNESCAPED_SLASHES);
+            foreach (['~"(?:src|image)":"[^"]+"~', '~"type":"[a-z]+"~', '~"(?:headingFont|bodyFont|layout|space|gap|look|icon|ratio)":"[^"]*"~'] as $pattern) {
+                preg_match_all($pattern, $wanted, $matches);
+                foreach (array_unique($matches[0]) as $part) {
+                    $this->assertStringContainsString($part, $kept, $key);
+                }
+            }
+            preg_match_all('~"link":"[^"#]*#([^"]+)"~', $kept, $matches);
+            foreach (array_unique($matches[1]) as $anchor) {
+                $this->assertStringContainsString('"anchor":"'.$anchor.'"', $kept, $key);
+            }
         }
         $this->get("/services/{$this->site->id}/builder/template/none")->assertNotFound();
 
@@ -239,6 +258,56 @@ class BuilderTest extends TestCase
         foreach (array_keys(Icons::SOCIAL) as $name) {
             $this->assertArrayHasKey($name, Icons::PATHS);
         }
+    }
+
+    public function test_ready_pictures_are_there_and_nothing_else_is_accepted(): void
+    {
+        foreach (Stock::PICTURES as $name => $about) {
+            $this->assertFileExists(public_path("stock/{$name}.webp"));
+            $this->assertFileExists(public_path("stock/{$name}-s.webp"));
+        }
+        $logo = fn (string $url) => Document::clean(['header' => ['logo' => $url]], 1)['header']['logo'];
+        $this->assertSame('/stock/vase.webp', $logo('/stock/vase.webp'));
+        $this->assertSame('', $logo('/stock/none.webp'));
+        $this->assertSame('', $logo('/stock/../index.php'));
+        $this->assertSame('', $logo('https://example.com/stock/vase.webp'));
+    }
+
+    public function test_countdown_and_header_on_top_of_a_picture(): void
+    {
+        $page = fn (string $until, array $section = []) => Document::clean(['header' => ['overlay' => true], 'pages' => [['sections' => [
+            $section + ['columns' => [['blocks' => [['type' => 'countdown', 'until' => $until, 'done' => 'It is over']]]]],
+        ]]]], 1);
+        $show = fn (array $document) => view('site.page', ['r' => Renderer::find($document, '')])->render();
+
+        $this->travelTo('2027-01-01 00:00:00');
+        $html = $show($page('2027-01-03T01:00Z', ['image' => '/stock/view-dawn.webp']));
+        $this->assertStringContainsString('data-until="2027-01-03T01:00Z"', $html);
+        $this->assertStringContainsString('<strong data-unit="Days">02</strong>', $html);
+        $this->assertStringContainsString('<strong data-unit="Hours">01</strong>', $html);
+        $this->assertStringContainsString('top--overlay', $html);
+
+        $html = $show($page('2026-01-03T01:00Z'));
+        $this->assertStringContainsString('It is over', $html);
+        $this->assertStringNotContainsString('top--overlay', $html, 'Without a picture or a color the header stays where it is.');
+
+        foreach (['tomorrow', '2027-13-03T01:00Z', '"><script>', '2027-01-03T01:00Z x'] as $wrong) {
+            $this->assertSame('', $page($wrong)['pages'][0]['sections'][0]['columns'][0]['blocks'][0]['until'], $wrong);
+        }
+    }
+
+    public function test_websites_saved_before_an_update_get_the_new_fields(): void
+    {
+        $document = $this->start();
+        unset($document['header']['overlay'], $document['pages'][0]['sections'][0]['columns'][0]['glass']);
+        Site::whereKey($this->site->id)->update(['draft' => json_encode($document), 'published' => json_encode($document)]);
+
+        (require database_path('migrations/2026_12_26_000001_refresh_website_documents.php'))->up();
+
+        $site = $this->site->fresh();
+        $this->assertArrayHasKey('overlay', $site->draft['header']);
+        $this->assertArrayHasKey('glass', $site->published['pages'][0]['sections'][0]['columns'][0]);
+        $this->assertSame($document['pages'][0]['id'], $site->draft['pages'][0]['id']);
     }
 
     public function test_links_to_a_section_work_from_every_page(): void

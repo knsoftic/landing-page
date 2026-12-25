@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Builder\Renderer;
 use App\Models\Site;
+use App\Store\Storefront;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 
@@ -24,9 +25,15 @@ class SiteController extends Controller
                 : response()->view('sites.missing', ['site' => $site], 404);
         }
 
-        $page = Renderer::find($site->published, strtolower(trim($path, '/')));
+        $path = strtolower(trim($path, '/'));
+        $page = Storefront::find($site, $site->published, $path) ?? Renderer::find($site->published, $path);
 
-        return self::page($page ?? Renderer::missing($site->published), $page ? 200 : 404, ['origin' => $site->url()]);
+        return self::page(($page ?? Renderer::missing($site->published))->for($site), $page ? 200 : 404, [
+            'origin' => $site->url(),
+            'live' => (bool) $page,
+            // The page of an order belongs to one customer.
+            'noindex' => str_starts_with($path, 'order/'),
+        ]);
     }
 
     /**
@@ -36,7 +43,7 @@ class SiteController extends Controller
      */
     public static function page(Renderer $renderer, int $status = 200, array $data = []): Response
     {
-        $scripts = $renderer->editing ? "'none'" : url('/js/site.js');
+        $scripts = $renderer->editing ? "'none'" : url('/js/site.js').' '.url('/js/shop.js');
 
         return response()->view('site.page', ['r' => $renderer] + $data, $status)->withHeaders([
             'Content-Security-Policy' => implode('; ', [
@@ -44,6 +51,7 @@ class SiteController extends Controller
                 "script-src {$scripts}",
                 "style-src 'self' 'unsafe-inline' https://fonts.bunny.net",
                 'font-src https://fonts.bunny.net',
+                "connect-src 'self'",
                 "img-src 'self' data:",
                 'frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com https://maps.google.com',
                 "base-uri 'none'",

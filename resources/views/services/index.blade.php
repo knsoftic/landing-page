@@ -20,6 +20,7 @@
                     @endif
                     <div class="button-row">
                         <a class="button" href="{{ route('builder.show', $site) }}">Open page builder</a>
+                        <a class="button button--quiet" href="{{ route('analytics', $site) }}">Analytics</a>
                         <a class="button button--quiet" href="{{ $site->url() }}">Open website</a>
                     </div>
                 </x-service>

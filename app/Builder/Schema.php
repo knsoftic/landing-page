@@ -19,6 +19,12 @@ class Schema
         'nunito' => ['Nunito', 'sans-serif'],
         'space-grotesk' => ['Space Grotesk', 'sans-serif'],
         'archivo' => ['Archivo', 'sans-serif'],
+        'outfit' => ['Outfit', 'sans-serif'],
+        'manrope' => ['Manrope', 'sans-serif'],
+        'sora' => ['Sora', 'sans-serif'],
+        'syne' => ['Syne', 'sans-serif'],
+        'jost' => ['Jost', 'sans-serif'],
+        'cormorant-garamond' => ['Cormorant Garamond', 'serif'],
         'playfair-display' => ['Playfair Display', 'serif'],
         'lora' => ['Lora', 'serif'],
         'fraunces' => ['Fraunces', 'serif'],
@@ -84,6 +90,7 @@ class Schema
             self::color('color', 'Text color'),
             self::toggle('sticky', 'Stay at the top while scrolling'),
             self::toggle('line', 'Line below', true),
+            self::toggle('overlay', 'Lie on top of the first section', false, 'Works when that section has a picture or a color.'),
         ];
     }
 
@@ -127,7 +134,7 @@ class Schema
             self::select('layout', 'Columns', ['1' => '1', '1-1' => '2 equal', '1-2' => 'Small + large', '2-1' => 'Large + small', '1-1-1' => '3', '1-1-1-1' => '4'], '1'),
             self::color('background', 'Background'),
             self::image('image', 'Background picture'),
-            self::range('shade', 'Darken the picture', 0, 90, 50, '%', ['image']),
+            self::range('shade', 'Calm the picture', 0, 90, 50, '%', ['image'], 'Darker behind light text, lighter behind dark text.'),
             self::color('color', 'Text color'),
             self::select('space', 'Space above and below', ['none' => 'None'] + self::SIZES, 'm'),
             self::select('width', 'Content width', ['s' => 'Narrow', 'm' => 'Normal', 'full' => 'Full'], 'm'),
@@ -148,6 +155,7 @@ class Schema
             self::select('space', 'Space inside', ['none' => 'None', 's' => 'Small', 'm' => 'Medium', 'l' => 'Large'], 'none'),
             self::toggle('border', 'Border'),
             self::toggle('shadow', 'Shadow'),
+            self::toggle('glass', 'Glass look', false, 'For a section with a picture behind it.'),
             self::select('align', 'Align', ['left' => 'Left', 'center' => 'Center', 'right' => 'Right'], 'left'),
         ];
     }
@@ -180,6 +188,17 @@ class Schema
                 self::select('align', 'Align', self::ALIGN, ''),
                 self::toggle('wide', 'Full width'),
                 self::toggle('newTab', 'Open in a new tab'),
+            ]],
+            'buttons' => ['Button row', 'buttons', [
+                self::items('items', 'Buttons', [
+                    self::text('text', 'Text', 60, null, 'Button'),
+                    self::link('link', 'Link'),
+                    self::select('look', 'Look', ['solid' => 'Filled', 'line' => 'Outline', 'plain' => 'Text only'], 'solid'),
+                ], 6, [['text' => 'First button', 'link' => '', 'look' => 'solid'], ['text' => 'Second button', 'link' => '', 'look' => 'line']]),
+                self::select('size', 'Size', ['s' => 'Small', 'm' => 'Normal', 'l' => 'Large'], 'm'),
+                self::color('color', 'Color'),
+                self::select('align', 'Align', self::ALIGN, ''),
+                self::toggle('stack', 'One below the other'),
             ]],
             'image' => ['Picture', 'picture', [
                 self::image('src', 'Picture'),
@@ -217,6 +236,26 @@ class Schema
             ]],
             'faq' => ['Questions', 'question', [
                 self::items('items', 'Questions', [self::text('question', 'Question', 200), self::area('answer', 'Answer', 1500)], 30, [['question' => 'Your first question?', 'answer' => 'The answer.']]),
+            ]],
+            'steps' => ['Steps', 'steps', [
+                self::items('items', 'Steps', [self::text('title', 'Title', 80), self::area('text', 'Text', 400)], 12, [['title' => 'First step', 'text' => 'What happens here.'], ['title' => 'Second step', 'text' => 'What happens next.']]),
+                self::color('color', 'Color of the numbers'),
+            ]],
+            'numbers' => ['Numbers', 'numbers', [
+                self::items('items', 'Numbers', [self::text('value', 'Number', 14), self::text('label', 'Below it', 60)], 6, [['value' => '0', 'label' => 'Write what you count'], ['value' => '0', 'label' => 'Write what you count'], ['value' => '0', 'label' => 'Write what you count']]),
+                self::color('color', 'Color'),
+                self::select('align', 'Align', self::ALIGN, ''),
+            ]],
+            'countdown' => ['Countdown', 'timer', [
+                ['key' => 'until', 'label' => 'Counts down to', 'type' => 'moment', 'default' => ''],
+                self::text('done', 'Text when it is over', 100, null, 'It has started.'),
+                self::color('color', 'Color'),
+                self::select('align', 'Align', self::ALIGN, ''),
+            ]],
+            'products' => ['Products', 'cart', [
+                ['key' => 'category', 'label' => 'From', 'type' => 'category', 'default' => '', 'hint' => 'You add products under My services, Store.'],
+                self::range('count', 'How many', 1, 24, 8),
+                self::select('columns', 'Next to each other', ['2' => '2', '3' => '3', '4' => '4'], '4'),
             ]],
             'contact' => ['Contact', 'phone', [
                 self::text('phone', 'Phone', 30),
@@ -291,9 +330,9 @@ class Schema
         return ['type' => 'hex'] + compact('key', 'label', 'default', 'hint');
     }
 
-    private static function toggle(string $key, string $label, bool $default = false): array
+    private static function toggle(string $key, string $label, bool $default = false, ?string $hint = null): array
     {
-        return ['type' => 'toggle'] + compact('key', 'label', 'default');
+        return ['type' => 'toggle'] + compact('key', 'label', 'default', 'hint');
     }
 
     /** @param  array<string, string>  $options */
@@ -303,9 +342,9 @@ class Schema
     }
 
     /** @param  list<string>  $needs  Fields that must be filled before this one matters. */
-    private static function range(string $key, string $label, int $min, int $max, int $default, string $unit = '', array $needs = []): array
+    private static function range(string $key, string $label, int $min, int $max, int $default, string $unit = '', array $needs = [], ?string $hint = null): array
     {
-        return ['type' => 'range'] + compact('key', 'label', 'min', 'max', 'default', 'unit', 'needs');
+        return ['type' => 'range'] + compact('key', 'label', 'min', 'max', 'default', 'unit', 'needs', 'hint');
     }
 
     private static function items(string $key, string $label, array $fields, int $max, array $default = []): array

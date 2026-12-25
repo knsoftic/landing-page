@@ -5,6 +5,9 @@ return [
     // Visitors request a name under this domain, for example "ali" for ali.hiringpost.site.
     'root_domain' => env('SITES_ROOT_DOMAIN', 'hiringpost.site'),
 
+    // Days and times on the analytics and order pages. The database keeps UTC.
+    'time_zone' => env('SITES_TIME_ZONE', 'Asia/Karachi'),
+
     'min_length' => 3,
     'max_length' => 30,
 

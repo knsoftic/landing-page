@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\BuilderController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DomainController;
@@ -10,11 +11,23 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\ShopController;
 use App\Http\Controllers\SiteController;
+use App\Http\Controllers\SiteEventController;
 use App\Http\Controllers\SiteImageController;
 use Illuminate\Support\Facades\Route;
 
 // Everything on a subdomain goes to its website. No session or login exists there, so it must come first.
+Route::domain('{subdomain}.'.config('sites.root_domain'))
+    ->withoutMiddleware('web')
+    ->middleware('throttle:120,1,events')
+    ->post('/_events', [SiteEventController::class, 'store'])
+    ->where(['subdomain' => '[^.]+'])
+    ->name('site.events');
+Route::domain('{subdomain}.'.config('sites.root_domain'))->withoutMiddleware('web')->where(['subdomain' => '[^.]+'])->group(function () {
+    Route::post('/_cart', [ShopController::class, 'cart'])->middleware('throttle:120,1,cart')->name('site.cart');
+    Route::post('/_checkout', [ShopController::class, 'checkout'])->middleware('throttle:10,1,checkout')->name('site.checkout');
+});
 Route::domain('{subdomain}.'.config('sites.root_domain'))
     ->withoutMiddleware('web')
     ->any('/{path?}', [SiteController::class, 'show'])
@@ -77,6 +90,10 @@ Route::middleware(['auth', 'verified', 'can:update,site'])->prefix('services/{si
 
     Route::post('/images', [SiteImageController::class, 'store'])->middleware('throttle:60,1')->name('images.store');
     Route::delete('/images/{image}', [SiteImageController::class, 'destroy'])->scopeBindings()->name('images.destroy');
+});
+
+Route::middleware(['auth', 'verified', 'can:update,site'])->prefix('services/{site}')->group(function () {
+    Route::get('/analytics', AnalyticsController::class)->name('analytics');
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {

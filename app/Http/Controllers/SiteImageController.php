@@ -42,6 +42,9 @@ class SiteImageController extends Controller
     {
         // Compares the file name, because slashes are written differently inside the stored document.
         $name = basename($image->path);
+        if ($site->products()->where('images', 'like', "%{$name}%")->exists()) {
+            return response()->json(['message' => 'A product of your store shows this picture. Remove it there first.'], 422);
+        }
         if (str_contains($site->getRawOriginal('draft').$site->getRawOriginal('published'), $name)) {
             return response()->json(['message' => 'This picture is still on your website. Remove it there and publish first.'], 422);
         }

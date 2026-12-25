@@ -14,7 +14,7 @@ class Document
     private const MAX_BLOCKS = 30;
 
     /** Folders that exist on every subdomain. */
-    public const RESERVED_SLUGS = ['css', 'js', 'media', 'storage', 'build'];
+    public const RESERVED_SLUGS = ['css', 'js', 'media', 'stock', 'storage', 'build', 'shop', 'cart', 'checkout', 'order'];
 
     /** @var array<string, true> */
     private array $ids = [];
@@ -36,6 +36,12 @@ class Document
             'settings' => $self->fields(Schema::settings(), $input['settings'] ?? null),
             'pages' => $self->pages($input['pages'] ?? null),
         ];
+    }
+
+    /** True for the website's own pictures and the ready ones. */
+    public static function isPicture(string $url, int $siteId): bool
+    {
+        return preg_match("~\A/media/{$siteId}/[a-z0-9]+\.webp\z~", $url) || Stock::has($url);
     }
 
     private function pages(mixed $input): array
@@ -127,7 +133,9 @@ class Document
             'area' => Str::limit(trim(preg_replace('/[\x00-\x09\x0B-\x1F\x7F]+/', '', $text)), $field['max'], ''),
             'rich' => RichText::clean(mb_strcut($text, 0, $field['max'])),
             'link' => Link::clean($text),
-            'image' => preg_match("~\A/media/{$this->siteId}/[a-z0-9]+\.webp\z~", $text) ? $text : '',
+            'image' => self::isPicture($text, $this->siteId) ? $text : '',
+            'category' => preg_match('/\A[a-z0-9-]{1,70}\z/', $text) ? $text : '',
+            'moment' => preg_match('/\A20\d\d-[01]\d-[0-3]\dT[0-2]\d:[0-5]\dZ\z/', $text) && strtotime($text) ? $text : '',
             'hex' => preg_match('/\A#[0-9a-f]{6}\z/i', $text) ? strtolower($text) : $field['default'],
             'color' => preg_match('/\A(#[0-9a-f]{6}|\$(accent|background|surface|text))?\z/i', $text) ? strtolower($text) : '',
             'select', 'icon' => array_key_exists($text, $field['options']) ? $text : $field['default'],

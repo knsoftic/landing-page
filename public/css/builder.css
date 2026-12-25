@@ -123,6 +123,9 @@ input[type="range"] { width: 100%; height: 30px; margin: 0; accent-color: var(--
 .sketch .light { background: #e4e4f2; }
 .sketch i { display: block; width: 90%; height: 4px; border-radius: 2px; background: currentColor; }
 .sketch .s-heading { width: 70%; height: 7px; }
+.sketch .s-buttons { width: 56px; height: 9px; background: linear-gradient(90deg, currentColor 46%, transparent 46% 54%, currentColor 54%); }
+.sketch .s-countdown, .sketch .s-numbers { width: 80%; height: 14px; background: repeating-linear-gradient(90deg, currentColor 0 14px, transparent 14px 19px); }
+.sketch .s-steps { height: 20px; background: repeating-linear-gradient(currentColor 0 5px, transparent 5px 8px); }
 .sketch .s-button { width: 26px; height: 9px; border-radius: 5px; }
 .sketch .s-icon { width: 12px; height: 12px; border-radius: 50%; }
 .sketch .s-image, .sketch .s-map, .sketch .s-video, .sketch .s-gallery { width: 100%; height: 38px; border-radius: 4px; }
@@ -146,7 +149,9 @@ dialog form { display: grid; gap: 14px; }
 dialog a { color: var(--accent); font-weight: 600; }
 #pictures { width: min(760px, calc(100vw - 32px)); }
 #pictures[open] { display: grid; gap: 16px; }
-#pictures .pictures { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); max-height: 50dvh; overflow-y: auto; padding: 5px; }
+#pictures .pictures { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); padding: 5px; }
+.shelf { display: grid; gap: 10px; max-height: 56dvh; overflow-y: auto; }
+.shelf h3 { padding-inline: 5px; }
 #pictures header { display: flex; justify-content: space-between; align-items: center; }
 #pictures header button { width: 44px; padding: 0; font-size: 1.5rem; line-height: 1; border: 0; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; }

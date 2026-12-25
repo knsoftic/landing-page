@@ -7,7 +7,11 @@ use App\Builder\Icons;
 use App\Builder\Presets;
 use App\Builder\Renderer;
 use App\Builder\Schema;
+use App\Builder\Stock;
+use App\Builder\Templates;
 use App\Models\Site;
+use App\Store\Samples;
+use App\Store\Storefront;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,7 +26,7 @@ class BuilderController extends Controller
     public function show(Site $site): View
     {
         if ($site->draft === null) {
-            return view('builder.start', ['site' => $site, 'templates' => Presets::templates()]);
+            return view('builder.start', ['site' => $site, 'groups' => Templates::GROUPS, 'templates' => Templates::all()]);
         }
 
         return view('builder.edit', ['site' => $site, 'data' => [
@@ -36,6 +40,8 @@ class BuilderController extends Controller
             'reserved' => Document::RESERVED_SLUGS,
             'palettes' => Presets::PALETTES,
             'icons' => Icons::PATHS,
+            'stock' => Stock::pictures(),
+            'categories' => (object) $site->categories()->orderBy('name')->pluck('name', 'slug')->all(),
             'images' => $site->images()->latest('id')->get()->map(SiteImageController::describe(...)),
             'address' => $site->url(),
             'urls' => [
@@ -50,13 +56,20 @@ class BuilderController extends Controller
 
     public function start(Request $request, Site $site): RedirectResponse
     {
-        $request->validate(['template' => ['required', 'in:'.implode(',', array_keys(Presets::templates()))]]);
+        $request->validate(['template' => ['required', 'in:'.implode(',', array_keys(Templates::all()))]]);
 
         // Two tabs can both show the start page. The second one must not replace a website that has begun.
-        Site::whereKey($site->id)->whereNull('draft')->update([
-            'draft' => json_encode($this->fresh($site, $request->input('template'))),
+        $template = $request->input('template');
+        $begun = Site::whereKey($site->id)->whereNull('draft')->update([
+            'draft' => json_encode($this->fresh($site, $template)),
             'draft_version' => 1,
         ]);
+
+        // A store design also opens the store and brings products to look at.
+        if ($begun && ($samples = Templates::samples($template)) && $site->store === null) {
+            $site->update(['store' => Site::STORE]);
+            Samples::add($site, $samples);
+        }
 
         return redirect()->route('builder.show', $site);
     }
@@ -75,7 +88,7 @@ class BuilderController extends Controller
             return response()->json(['message' => 'This website was changed in another window.'], 409);
         }
 
-        $renderer = $this->editor($document, $request->string('page'));
+        $renderer = $this->editor($site, $document, $request->string('page'));
 
         return response()->json([
             'document' => $document,
@@ -94,23 +107,24 @@ class BuilderController extends Controller
     {
         abort_if($site->draft === null, 404);
 
-        return SiteController::page($this->editor($site->draft, $request->string('page')), data: ['noindex' => true]);
+        return SiteController::page($this->editor($site, $site->draft, $request->string('page')), data: ['noindex' => true]);
     }
 
     /** A small picture of a template on the start page. */
     public function template(Site $site, string $template): Response
     {
-        abort_unless(isset(Presets::templates()[$template]), 404);
+        abort_unless(isset(Templates::all()[$template]), 404);
 
-        return SiteController::page(Renderer::find($this->fresh($site, $template), ''), data: ['noindex' => true]);
+        return SiteController::page(Renderer::find($this->fresh($site, $template), '')->withSamples(Templates::samples($template)), data: ['noindex' => true]);
     }
 
     public function preview(Site $site, string $path = ''): Response
     {
         abort_if($site->draft === null, 404);
-        $page = Renderer::find($site->draft, $path, rtrim(route('builder.preview', $site, false), '/'));
+        $base = rtrim(route('builder.preview', $site, false), '/');
+        $page = Storefront::find($site, $site->draft, $path, $base) ?? Renderer::find($site->draft, $path, $base);
 
-        return SiteController::page($page ?? Renderer::missing($site->draft), $page ? 200 : 404, ['noindex' => true]);
+        return SiteController::page(($page ?? Renderer::missing($site->draft))->for($site), $page ? 200 : 404, ['noindex' => true]);
     }
 
     public function publish(Request $request, Site $site): JsonResponse
@@ -152,13 +166,13 @@ class BuilderController extends Controller
 
     private function fresh(Site $site, string $template): array
     {
-        return Document::clean(Presets::template($template, Str::headline($site->subdomain)), $site->id);
+        return Document::clean(Templates::build($template, Str::headline($site->subdomain)), $site->id);
     }
 
-    private function editor(array $document, string $pageId): Renderer
+    private function editor(Site $site, array $document, string $pageId): Renderer
     {
         $page = collect($document['pages'])->firstWhere('id', $pageId) ?? $document['pages'][0];
 
-        return new Renderer($document, $page, editing: true);
+        return (new Renderer($document, $page, editing: true))->for($site);
     }
 }
