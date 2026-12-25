@@ -123,6 +123,7 @@ main.container { flex: 1; padding-block: 32px 56px; }
 }
 .button:hover { background: var(--accent-dark); }
 .button--wide { width: 100%; }
+.button[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
 .button--quiet { background: var(--surface); border-color: var(--line-strong); color: var(--ink); }
 .button--quiet:hover { background: var(--page); }
 .button--danger { background: var(--bad); }

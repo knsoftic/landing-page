@@ -59,7 +59,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
     Route::get('/services/new', [ServiceController::class, 'create'])->name('services.create');
-    Route::post('/services', [ServiceController::class, 'store'])->middleware('throttle:10,1')->name('services.store');
+    Route::post('/services', [ServiceController::class, 'store'])->middleware('throttle:10,1')->block()->name('services.store');
     Route::get('/domains', [DomainController::class, 'index'])->name('domains');
 });
 

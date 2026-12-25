@@ -76,6 +76,22 @@ class AccountTest extends TestCase
         $this->assertSame(1, User::count());
     }
 
+    public function test_pressing_create_account_twice_makes_one_account_and_no_error(): void
+    {
+        // The first press saves the account after the second one was checked, but before it is saved.
+        User::creating(function (User $user) {
+            User::withoutEvents(fn () => User::factory()->unverified()->create(['email' => $user->email, 'password' => self::FORM['password']]));
+        });
+
+        $this->post('/register', self::FORM)->assertRedirect('/confirm-email');
+        $this->assertAuthenticatedAs(User::sole());
+
+        $this->post('/logout');
+        User::query()->delete();
+        $this->post('/register', ['password' => 'another-one'] + self::FORM)->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
+
     public function test_changing_the_email_needs_the_password_and_a_new_confirmation(): void
     {
         $user = User::factory()->create();
