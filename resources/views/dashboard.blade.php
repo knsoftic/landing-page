@@ -10,6 +10,7 @@
         <section class="card site-card">
             <h2 class="address">{{ $site->address() }}</h2>
             <p>This address belongs to you since {{ $site->created_at->format('j F Y') }}. The page builder is not open yet. You will find it here when it is ready.</p>
+            <a class="button button--quiet" href="{{ $site->url() }}">Open {{ $site->address() }}</a>
         </section>
     @endforeach
 

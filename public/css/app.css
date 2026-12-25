@@ -113,7 +113,7 @@ main.container { flex: 1; padding-block: 32px 56px; }
 .form-note { color: var(--ink-soft); }
 
 .button {
-    display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px;
+    max-width: 100%; display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px;
     border: 1px solid transparent; border-radius: var(--radius); background: var(--accent); color: #fff;
     font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color 150ms;
 }
@@ -163,6 +163,10 @@ form.card { gap: 18px; justify-items: stretch; }
 .tabs a[aria-current] { color: var(--accent); border-bottom-color: var(--accent); }
 .tabs__count { min-width: 26px; padding: 1px 8px; border-radius: 999px; background: var(--accent-tint); color: var(--accent); font-size: 0.875rem; text-align: center; font-variant-numeric: tabular-nums; }
 .pager { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 24px; }
+
+/* Pages on the subdomains */
+.site-page main { display: grid; align-content: center; gap: 16px; }
+.site-page h1 { font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3rem); }
 
 @media (min-width: 640px) {
     .field-row { grid-template-columns: 1fr 1fr; }

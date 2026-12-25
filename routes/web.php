@@ -3,8 +3,16 @@
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SubdomainRequestController;
 use Illuminate\Support\Facades\Route;
+
+// Everything on a subdomain goes to its website. No session or login exists there, so it must come first.
+Route::domain('{subdomain}.'.config('sites.root_domain'))
+    ->withoutMiddleware('web')
+    ->any('/{path?}', [SiteController::class, 'show'])
+    ->where(['subdomain' => '[^.]+', 'path' => '.*'])
+    ->name('site');
 
 Route::get('/', [SubdomainRequestController::class, 'create'])->name('home');
 Route::post('/requests', [SubdomainRequestController::class, 'store'])->middleware('throttle:10,1')->name('requests.store');

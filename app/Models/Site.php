@@ -18,4 +18,12 @@ class Site extends Model
     {
         return $this->subdomain.'.'.config('sites.root_domain');
     }
+
+    /** The full link, with the scheme and port the main site uses. */
+    public function url(): string
+    {
+        $main = parse_url(config('app.url'));
+
+        return ($main['scheme'] ?? 'https').'://'.$this->address().(isset($main['port']) ? ':'.$main['port'] : '');
+    }
 }
