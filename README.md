@@ -37,7 +37,9 @@ A website is one JSON document: `sites.draft` is what the builder changes, `site
 - `app/Builder/Presets.php` holds the ready sections, designs and colors.
 - `public/js/builder.js` is the builder screen. It sends the document after every change and shows the HTML that comes back.
 
-Pictures are drawn again as WebP in two sizes and stored in `public/media/{site}`, which is not in git. Built websites run no scripts except `public/js/site.js`; a content security policy enforces that.
+Pictures are drawn again as WebP in two sizes and stored in `public/media/{site}`, which is not in git. Built websites run no scripts except `public/js/site.js` and `public/js/shop.js`; a content security policy enforces that.
+
+The owner can fill in a TikTok Pixel under Settings. Only then `public/js/pixel.js` loads TikTok's own script, and the policy of that website allows it. The builder, the preview and the page of an order never load it. It sends page views, `ViewContent`, `AddToCart`, `InitiateCheckout`, `Purchase`, `Contact` (WhatsApp, phone, email) and `ClickButton`.
 
 ## Deploy
 

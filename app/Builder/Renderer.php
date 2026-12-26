@@ -143,6 +143,12 @@ class Renderer
         return in_array($this->language(), ['ur', 'ar'], true) ? 'rtl' : 'ltr';
     }
 
+    /** The ID of the owner's TikTok Pixel, or an empty string. */
+    public function pixel(): string
+    {
+        return $this->doc['settings']['tiktok'] ?? '';
+    }
+
     // Marks for the builder ------------------------------------------------------------------
 
     public function mark(array $node, string $kind): HtmlString

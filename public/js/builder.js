@@ -831,6 +831,20 @@
                 return wrap(label(), input, error);
             }
 
+            case 'pixel': {
+                const error = el('p', { className: 'field__error', id: `${id}-error`, textContent: 'This is not a Pixel ID. It has 20 letters and numbers.', hidden: true });
+                const input = el('input', { id, type: 'text', value, autocomplete: 'off', spellcheck: false, dir: 'ltr', 'aria-describedby': `${described} ${error.id}`, oninput: (event) => set(event.target.value), onblur: () => sync() });
+                // The server answers with the ID only, also when somebody pastes the whole code.
+                const sync = () => {
+                    const real = owner()?.[field.key];
+                    if (real === undefined || dirty) return;
+                    if (document.activeElement !== input && real) input.value = real;
+                    error.hidden = !(input.value.trim() && !real && document.activeElement !== input);
+                };
+                syncs.push(sync);
+                return wrap(label(), input, error);
+            }
+
             case 'moment': {
                 // Kept in UTC, shown in the time of the person.
                 const local = value ? new Date(new Date(value).getTime() - new Date(value).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';

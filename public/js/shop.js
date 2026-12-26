@@ -22,11 +22,23 @@
         const answer = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...body, zone }) });
         return { status: answer.status, data: await answer.json().catch(() => ({})) };
     };
+    // The same steps for the owner's TikTok Pixel, on websites that have one. Amounts are kept in the smallest unit.
+    const tell = (event, goods, total, options) => {
+        try {
+            window.ttq?.track(event, {
+                contents: goods.map(({ id, name, price, quantity }) => ({ content_id: String(id), content_type: 'product', content_name: name, price: price === undefined ? undefined : price / 100, quantity })),
+                value: total / 100,
+                currency: document.body.dataset.currency,
+            }, options);
+        } catch { /* Counting must never stop an order. */ }
+    };
     badge();
     window.addEventListener('pageshow', (event) => { if (event.persisted) { items = read() ?? []; badge(); } });
 
     // A product ------------------------------------------------------------------------------
     const product = $('[data-product]');
+    const shown = (quantity) => [{ id: product.dataset.product, name: product.dataset.name, price: Number(product.dataset.price), quantity }];
+    if (product) tell('ViewContent', shown(1), Number(product.dataset.price));
     if (product && $('[data-add]', product)) {
         const message = $('[data-message]', product);
         const add = () => {
@@ -46,6 +58,7 @@
                 ? items.map((item) => (item === same ? { ...item, quantity: Math.min(99, item.quantity + quantity) } : item))
                 : [...items, { id, choices, quantity }]);
             report('cart', { label: product.dataset.name });
+            tell('AddToCart', shown(quantity), Number(product.dataset.price) * quantity);
             return true;
         };
         $('[data-add]', product).addEventListener('click', () => {
@@ -132,6 +145,7 @@
             if (status === 201) {
                 save([]);
                 keep('', `${key}-code`);
+                tell('Purchase', (data.items ?? []).map((item) => ({ ...item, id: item.product_id })), data.total, { event_id: `order-${document.body.dataset.shop}-${data.number}` });
                 location.href = data.page;
                 return;
             }
@@ -145,6 +159,7 @@
         button.disabled = false;
     };
     button?.addEventListener('click', order);
+    form.addEventListener('focusin', () => tell('InitiateCheckout', items, total), { once: true });
     form.addEventListener('keydown', (event) => { if (event.key === 'Enter' && event.target.matches('input:not([type=radio])')) order(); });
     show();
 })();

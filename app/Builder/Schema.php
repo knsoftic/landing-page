@@ -119,6 +119,7 @@ class Schema
             self::image('icon', 'Tab icon', 'A small square picture.'),
             self::image('share', 'Picture for shared links', 'WhatsApp and Facebook show it next to your link.'),
             self::select('language', 'Language', ['en' => 'English', 'ur' => 'Urdu (right to left)', 'ar' => 'Arabic (right to left)', 'hi' => 'Hindi'], 'en'),
+            ['key' => 'tiktok', 'label' => 'TikTok Pixel ID', 'type' => 'pixel', 'default' => '', 'hint' => 'You find it in TikTok Ads Manager under Events Manager. The whole code from TikTok works here too. It counts visitors on the published website, not in the preview.'],
         ];
     }
 

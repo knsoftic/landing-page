@@ -33,7 +33,14 @@ class ShopController extends Controller
         // People do not see this field, but programs that fill in every form do.
         abort_if(filled($request->input('website')), 422);
 
-        return response()->json(['page' => '/order/'.Checkout::place($site, $request)->token], 201);
+        $order = Checkout::place($site, $request);
+
+        return response()->json([
+            'page' => "/order/{$order->token}",
+            'number' => $order->number,
+            'total' => $order->total,
+            'items' => $order->items->map->only('product_id', 'name', 'price', 'quantity'),
+        ], 201);
     }
 
     private function site(string $subdomain): Site

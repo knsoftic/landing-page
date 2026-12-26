@@ -20,7 +20,7 @@
                     </div>
                 @endif
             </div>
-            <div class="product__text" data-product="{{ $product->id }}" data-name="{{ $product->name }}">
+            <div class="product__text" data-product="{{ $product->id }}" data-name="{{ $product->name }}" data-price="{{ $product->price }}">
                 <h1 class="h h--l" dir="auto">{{ $product->name }}</h1>
                 <p class="product__price">{{ $r->price($product->price) }} @if ($product->percentOff())<s>{{ $r->price($product->old_price) }}</s> <b class="good__tag">−{{ $product->percentOff() }}%</b>@endif</p>
                 @if ($product->isSoldOut())

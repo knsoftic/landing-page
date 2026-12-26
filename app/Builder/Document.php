@@ -142,6 +142,7 @@ class Document
             'image' => self::isPicture($text, $this->siteId) ? $text : '',
             'video' => self::isVideo($text, $this->siteId) ? $text : '',
             'category' => preg_match('/\A[a-z0-9-]{1,70}\z/', $text) ? $text : '',
+            'pixel' => self::pixel($text),
             'moment' => preg_match('/\A20\d\d-[01]\d-[0-3]\dT[0-2]\d:[0-5]\dZ\z/', $text) && strtotime($text) ? $text : '',
             'hex' => preg_match('/\A#[0-9a-f]{6}\z/i', $text) ? strtolower($text) : $field['default'],
             'color' => preg_match('/\A(#[0-9a-f]{6}|\$(accent|background|surface|text))?\z/i', $text) ? strtolower($text) : '',
@@ -150,6 +151,14 @@ class Document
             'range' => max($field['min'], min($field['max'], (int) $text)),
             'items' => array_map(fn (array $item) => $this->fields($field['fields'], $item), $this->list($value, $field['max'])),
         };
+    }
+
+    /** The ID of a TikTok Pixel. Many people copy the whole code, so the ID is taken out of it and the code is dropped. */
+    private static function pixel(string $text): string
+    {
+        $id = preg_match('/ttq\.load\(\s*[\'"]([a-z0-9]+)[\'"]/i', $text, $match) ? $match[1] : trim($text);
+
+        return preg_match('/\A[a-z0-9]{20}\z/i', $id) ? strtoupper($id) : '';
     }
 
     /** @return list<array<mixed>> */
